@@ -1,5 +1,6 @@
 const express = require("express");
 const path = require("path");
+const fs = require("fs");
 
 const app = express();
 const PORT = process.env.PORT || 8080;
@@ -8,11 +9,44 @@ const PORT = process.env.PORT || 8080;
 const RATE_PER_SECOND = 0.01 / 5;
 const MAX_OFFLINE_SECONDS = 24 * 60 * 60; // حد أقصى 24 ساعة تراكم بدون فتح
 
+// استخدام /data إذا كان Railway Volume مفعلاً، وإلا استخدام مجلد المشروع كاحتياطي
+const DATA_DIR = fs.existsSync("/data") ? "/data" : path.join(__dirname, "data");
+const DB_FILE = path.join(DATA_DIR, "users.json");
+
 app.use(express.json());
 app.use(express.static(path.join(__dirname, "public")));
 
-// تخزين بيانات المستخدمين في الذاكرة (يمكن ربطه بقاعدة بيانات لاحقًا لعدم ضياعها عند إعادة تشغيل السيرفر)
-const users = new Map();
+function ensureDataDir() {
+  if (!fs.existsSync(DATA_DIR)) {
+    fs.mkdirSync(DATA_DIR, { recursive: true });
+  }
+}
+
+function loadUsers() {
+  ensureDataDir();
+  if (!fs.existsSync(DB_FILE)) {
+    return new Map();
+  }
+  try {
+    const raw = fs.readFileSync(DB_FILE, "utf8");
+    const parsed = JSON.parse(raw);
+    return new Map(Object.entries(parsed || {}));
+  } catch (_) {
+    return new Map();
+  }
+}
+
+function saveUsers() {
+  try {
+    ensureDataDir();
+    const obj = Object.fromEntries(users.entries());
+    fs.writeFileSync(DB_FILE, JSON.stringify(obj, null, 2), "utf8");
+  } catch (err) {
+    console.error("Failed to save users.json:", err.message);
+  }
+}
+
+const users = loadUsers();
 
 function getOrCreateUser(userId, username = null) {
   const key = String(userId || "guest");
@@ -40,6 +74,7 @@ function getOrCreateUser(userId, username = null) {
   }
 
   user.lastUpdate = now;
+  saveUsers();
   return user;
 }
 
@@ -68,6 +103,7 @@ app.post("/api/mine", (req, res) => {
   }
 
   user.lastUpdate = Date.now();
+  saveUsers();
 
   res.json({
     ok: true,
@@ -80,6 +116,7 @@ app.post("/api/claim", (req, res) => {
   const { userId, username } = req.body || {};
   const user = getOrCreateUser(userId, username);
   user.lastUpdate = Date.now();
+  saveUsers();
 
   res.json({
     ok: true,
@@ -93,5 +130,5 @@ app.get("*", (req, res) => {
 });
 
 app.listen(PORT, "0.0.0.0", () => {
-  console.log(`Server running on port ${PORT}`);
+  console.log(`Server running on port ${PORT} using storage: ${DB_FILE}`);
 });
