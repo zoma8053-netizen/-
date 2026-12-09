@@ -1,1 +1,152 @@
-https://app-c98e113afcaa88d5.up.railway.app/
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Debo Miner — تعدين Debo</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0d1117;
+      color: #f0f6fc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .card {
+      width: 100%;
+      max-width: 420px;
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 18px;
+    }
+    .badge {
+      background: rgba(46, 160, 67, 0.18);
+      color: #3fb950;
+      border: 1px solid rgba(46, 160, 67, 0.4);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .balance-box {
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 14px;
+      padding: 18px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+    .label { color: #8b949e; font-size: 13px; margin-bottom: 6px; }
+    .balance { font-size: 32px; font-weight: 800; color: #58a6ff; }
+    .sub { color: #8b949e; font-size: 12px; margin-top: 6px; }
+    .mine-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 12px;
+      background: #238636;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+    .mine-btn:active { transform: scale(0.98); }
+    .info {
+      margin-top: 16px;
+      font-size: 12px;
+      color: #8b949e;
+      line-height: 1.7;
+      background: #0d1117;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid #21262d;
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="header">
+      <h2>⛏️ Debo Miner</h2>
+      <span class="badge">متصل</span>
+    </div>
+
+    <div class="balance-box">
+      <div class="label">رصيد التعدين الحالي</div>
+      <div class="balance" id="balance">0.0000</div>
+      <div class="sub" id="userInfo">جاري تحميل بيانات المستخدم...</div>
+    </div>
+
+    <button class="mine-btn" id="mineBtn">تعدين الآن (+0.0500)</button>
+
+    <div class="info">
+      <div><strong>المستخدم:</strong> <span id="tgUser">-</span></div>
+      <div><strong>الخادم:</strong> <span id="apiHost"></span></div>
+      <div><strong>الحالة:</strong> <span id="statusText">جاهز للتعدين</span></div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://ingenious-reflection-production-2520cc4f.up.railway.app";
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const userKey = user ? `debo_bal_${user.id}` : "debo_bal_guest";
+
+    document.getElementById("apiHost").textContent = API_BASE;
+    document.getElementById("tgUser").textContent = user
+      ? `${user.first_name || ""} (@${user.username || user.id})`
+      : "زائر";
+    document.getElementById("userInfo").textContent = user
+      ? `معرف الحساب: ${user.id}`
+      : "تم الفتح خارج بيانات تليجرام المباشرة";
+
+    let balance = parseFloat(localStorage.getItem(userKey) || "0");
+    const balanceEl = document.getElementById("balance");
+    const statusEl = document.getElementById("statusText");
+
+    function renderBalance() {
+      balanceEl.textContent = balance.toFixed(4);
+      localStorage.setItem(userKey, balance.toString());
+    }
+
+    renderBalance();
+
+    document.getElementById("mineBtn").addEventListener("click", async () => {
+      balance += 0.05;
+      renderBalance();
+      statusEl.textContent = "تمت إضافة نقاط التعدين بنجاح";
+
+      // إرسال إشعار اختياري للسيرفر إذا كان هناك مسار /api/mine
+      try {
+        await fetch(`${API_BASE}/api/mine`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId: user ? user.id : null,
+            username: user ? user.username : null,
+            balance
+          })
+        });
+      } catch (_) {}
+    });
+  </script>
+</body>
+</html>
