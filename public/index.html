@@ -2,139 +2,468 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Gold Miner</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Gold Mining VIP</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    :root { --gold: #f5c542; --gold2: #b8860b; --bg: #070709; --card: #121116; }
-    * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    :root {
+      --gold-light: #fff3b0;
+      --gold: #f5c542;
+      --gold-dark: #9e6b00;
+      --bg-black: #060608;
+      --bg-card: #121014;
+      --bg-card-2: #1a1610;
+      --border-gold: rgba(245, 197, 66, 0.35);
+      --text-muted: #c2b591;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
     body {
-      margin: 0; min-height: 100vh; font-family: system-ui, sans-serif; color: #fff;
-      background: radial-gradient(circle at top, #2a1f05 0%, var(--bg) 65%);
-      display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 20px;
-    }
-    .balance {
-      font-size: 2.5rem; font-weight: 800; margin: 10px 0;
-      background: linear-gradient(135deg, #fff3b0, var(--gold), var(--gold2));
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    }
-    .coin-wrap { position: relative; margin: 16px 0; }
-    .coin {
-      width: 190px; height: 190px; border-radius: 50%; border: 4px solid var(--gold);
-      background: radial-gradient(circle at 30% 30%, #ffe680, var(--gold) 55%, #7a5200 100%);
-      box-shadow: 0 0 35px rgba(245, 197, 66, .45), inset 0 0 20px rgba(255,255,255,.5);
-      display: grid; place-items: center; color: #1a1200; font-size: 3.2rem; font-weight: 900;
-      cursor: pointer; transition: transform .08s ease;
-    }
-    .coin:active { transform: scale(.94); }
-    .float-num {
-      position: absolute; color: #ffe680; font-weight: 800; font-size: 1.3rem;
-      pointer-events: none; animation: rise .7s ease-out forwards;
-    }
-    @keyframes rise { to { transform: translateY(-60px); opacity: 0; } }
-    .panel { width: 100%; max-width: 400px; display: flex; flex-direction: column; gap: 12px; }
-    .bar { width: 100%; height: 10px; background: #1d1a11; border-radius: 99px; overflow: hidden; border: 1px solid rgba(245,197,66,.3); }
-    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold2), var(--gold)); width: 100%; }
-    .row { display: flex; gap: 10px; }
-    button {
-      flex: 1; padding: 12px; border-radius: 12px; border: 1px solid rgba(245,197,66,.4);
-      background: var(--card); color: var(--gold); font-weight: 700; cursor: pointer;
-    }
-    button.active { background: linear-gradient(135deg, var(--gold), var(--gold2)); color: #120d00; }
-    .muted { color: #b8ad8e; font-size: .85rem; text-align: center; }
-  </style>
-</head>
-<body>
-  <div class="muted" id="status">جاهز</div>
-  <div class="balance" id="bal">0</div>
-
-  <div class="coin-wrap" id="coinWrap">
-    <div class="coin" id="coin">GOLD</div>
-  </div>
-
-  <div class="panel">
-    <div class="muted">الطاقة: <span id="enTxt">500/500</span> | قوة النقرة: <span id="powTxt">1</span></div>
-    <div class="bar"><i id="enBar"></i></div>
-    <div class="row">
-      <button id="autoBtn">تلقائي: متوقف (1/ث)</button>
-      <button id="upTap">ترقية النقرة</button>
-    </div>
-  </div>
-
-  <script>
-    const API = "";
-    const tg = window.Telegram?.WebApp;
-    if (tg) { tg.expand(); }
-
-    const state = { balance: 0, tap_power: 1, energy: 500, max_energy: 500, auto_cps: 1, auto_on: false };
-    const $ = id => document.getElementById(id);
-
-    function render() {
-      $("bal").textContent = Math.floor(state.balance).toLocaleString();
-      $("enTxt").textContent = `${Math.floor(state.energy)}/${state.max_energy}`;
-      $("powTxt").textContent = state.tap_power;
-      $("enBar").style.width = `${Math.max(0, Math.min(100, (state.energy / state.max_energy) * 100))}%`;
-      $("autoBtn").textContent = `تلقائي: ${state.auto_on ? "يعمل" : "متوقف"} (${state.auto_cps}/ث)`;
-      $("autoBtn").classList.toggle("active", state.auto_on);
-      $("upTap").textContent = `ترقية النقرة (${state.tap_power * 50})`;
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, sans-serif;
+      color: #ffffff;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 197, 66, 0.22) 0%, transparent 45%),
+        linear-gradient(180deg, #141007 0%, var(--bg-black) 35%, #050507 100%);
+      padding-bottom: 84px;
     }
 
-    function spawnFloat(x, y, text) {
-      const el = document.createElement("span");
-      el.className = "float-num";
-      el.textContent = text;
-      el.style.left = `${x}px`;
-      el.style.top = `${y}px`;
-      $("coinWrap").appendChild(el);
-      setTimeout(() => el.remove(), 700);
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
     }
 
-    function mine(amount, clientX, clientY) {
-      if (state.energy < 1) return;
-      const gain = Math.min(amount, state.energy);
-      state.balance += gain;
-      state.energy -= gain;
-      tg?.HapticFeedback?.impactOccurred("light");
-      const rect = $("coinWrap").getBoundingClientRect();
-      spawnFloat((clientX ?? rect.left + 95) - rect.left, (clientY ?? rect.top + 40) - rect.top, `+${Math.floor(gain)}`);
-      render();
+    /* الشريط العلوي */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(245, 197, 66, 0.14), rgba(18, 16, 20, 0.95));
+      border: 1px solid var(--border-gold);
+      border-radius: 16px;
+      padding: 10px 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
     }
 
-    $("coin").addEventListener("pointerdown", e => mine(state.tap_power, e.clientX, e.clientY));
-    $("autoBtn").addEventListener("click", () => { state.auto_on = !state.auto_on; render(); });
-    $("upTap").addEventListener("click", () => {
-      const cost = state.tap_power * 50;
-      if (state.balance >= cost) { state.balance -= cost; state.tap_power += 1; state.max_energy += 100; render(); }
-    });
-
-    setInterval(() => {
-      if (state.auto_on && state.energy >= 1) mine(state.auto_cps);
-      else if (state.energy < state.max_energy) { state.energy = Math.min(state.max_energy, state.energy + 1); render(); }
-    }, 1000);
-
-    async function load() {
-      if (!tg?.initData) return render();
-      try {
-        const r = await fetch(`${API}/state`, { headers: { "x-init-data": tg.initData } });
-        if (r.ok) Object.assign(state, await r.json());
-      } catch {}
-      render();
+    .user-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
     }
 
-    async function sync() {
-      if (!tg?.initData) return;
-      try {
-        await fetch(`${API}/state`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-init-data": tg.initData },
-          body: JSON.stringify(state)
-        });
-        $("status").textContent = "تم الحفظ";
-      } catch { $("status").textContent = "تعذر الحفظ"; }
+    .avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 2px solid var(--gold);
+      object-fit: cover;
+      background: #1d170a;
+      flex-shrink: 0;
     }
 
-    load();
-    setInterval(sync, 5000);
-  </script>
-</body>
-</html>
+    .user-name {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: var(--gold-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .status-pill {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .wallet-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--gold);
+      background: linear-gradient(135deg, #2d2105, #14110b);
+      color: var(--gold-light);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* البطاقات والأقسام */
+    .tab-view { display: none; margin-top: 14px; }
+    .tab-view.active { display: block; }
+
+    .card {
+      background: linear-gradient(160deg, var(--bg-card-2), var(--bg-card));
+      border: 1px solid var(--border-gold);
+      border-radius: 18px;
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
+    }
+
+    .section-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0 0 12px;
+    }
+
+    /* شاشة التعدين */
+    .balance-box {
+      text-align: center;
+      padding: 8px 0 4px;
+    }
+
+    .balance-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .balance-value {
+      font-size: 2.35rem;
+      font-weight: 900;
+      margin: 4px 0;
+      background: linear-gradient(135deg, #ffffff, var(--gold-light) 35%, var(--gold) 70%, var(--gold-dark));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 0 25px rgba(245, 197, 66, 0.25);
+    }
+
+    .gif-banner {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin: 8px auto 2px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(245, 197, 66, 0.08);
+      border: 1px solid rgba(245, 197, 66, 0.25);
+      width: fit-content;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+    }
+
+    .gif-banner img {
+      width: 24px;
+      height: 24px;
+      border-radius: 6px;
+      object-fit: cover;
+    }
+
+    .mine-stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      margin: 14px 0 10px;
+      min-height: 225px;
+    }
+
+    .gold-coin {
+      position: relative;
+      width: 186px;
+      height: 186px;
+      border-radius: 50%;
+      border: 4px solid var(--gold-light);
+      background:
+        radial-gradient(circle at 30% 25%, #fff9d6 0%, var(--gold) 45%, #8f6000 88%, #4d3200 100%);
+      box-shadow:
+        0 0 38px rgba(245, 197, 66, 0.45),
+        0 14px 30px rgba(0, 0, 0, 0.85),
+        inset 0 0 22px rgba(255, 255, 255, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.08s ease;
+    }
+
+    .gold-coin::after {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -60%;
+      width: 45%;
+      height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      transform: rotate(25deg);
+      animation: sheen 3.2s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes sheen {
+      0% { left: -65%; }
+      55%, 100% { left: 135%; }
+    }
+
+    .gold-coin:active {
+      transform: scale(0.94);
+    }
+
+    .coin-gif {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid rgba(35, 22, 0, 0.45);
+      margin-bottom: 4px;
+    }
+
+    .coin-txt {
+      font-weight: 900;
+      font-size: 1.15rem;
+      color: #1f1400;
+      letter-spacing: 0.5px;
+    }
+
+    .float-gain {
+      position: absolute;
+      font-weight: 900;
+      font-size: 1.25rem;
+      color: var(--gold-light);
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.9);
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 10;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-68px) scale(1.15); }
+    }
+
+    /* الطاقة والنقر التلقائي */
+    .stats-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .energy-bar {
+      width: 100%;
+      height: 11px;
+      background: #1a150a;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 197, 66, 0.35);
+      margin-bottom: 12px;
+    }
+
+    .energy-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light));
+      transition: width 0.2s ease;
+    }
+
+    .auto-box {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: rgba(245, 197, 66, 0.07);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .auto-info strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--gold-light);
+    }
+
+    .auto-info span {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* الأزرار والنماذج */
+    .btn {
+      border: 1px solid var(--gold);
+      border-radius: 12px;
+      padding: 9px 14px;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
+      background: linear-gradient(135deg, var(--gold), #c78f08);
+      color: #160f00;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn.secondary {
+      background: #17140d;
+      color: var(--gold-light);
+      border-color: var(--border-gold);
+    }
+
+    .btn.off {
+      background: #211d16;
+      color: var(--text-muted);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .list-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid rgba(245, 197, 66, 0.18);
+      margin-bottom: 9px;
+    }
+
+    .list-item:last-child { margin-bottom: 0; }
+
+    .item-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-title {
+      font-weight: 800;
+      font-size: 0.88rem;
+      color: var(--gold-light);
+    }
+
+    .item-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-gold);
+      background: #0c0b0e;
+      color: #ffffff;
+      font-size: 0.86rem;
+      margin-bottom: 9px;
+      outline: none;
+    }
+
+    .wallet-badge {
+      padding: 9px 11px;
+      border-radius: 12px;
+      background: rgba(245, 197, 66, 0.09);
+      border: 1px dashed var(--gold);
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      word-break: break-all;
+      margin-bottom: 10px;
+    }
+
+    .copy-box {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      background: #0d0c10;
+      border: 1px solid var(--border-gold);
+      border-radius: 12px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      color: var(--gold-light);
+      margin-top: 8px;
+    }
+
+    .copy-box span {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(10, 9, 12, 0.96);
+      border-top: 1px solid var(--border-gold);
+      backdrop-filter: blur(12px);
+      z-index: 30;
+    }
+
+    .nav-grid {
+      max-width: 460px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      padding: 6px 4px;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 5px 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: var(--gold);
+    }
+
+    .ico {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+      flex-shrink: 0;
+    }
+
+    /* نافذة ربط المحفظة */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.78);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      width: 100%;
+      
