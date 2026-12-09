@@ -7,6 +7,7 @@ const PORT = process.env.PORT || 8080;
 
 const RATE_PER_SECOND = 0.01 / 5;
 const MAX_OFFLINE_SECONDS = 24 * 60 * 60;
+const MIN_WITHDRAW = 1.0;
 
 const DATA_DIR = fs.existsSync("/data") ? "/data" : path.join(__dirname, "data");
 const DB_FILE = path.join(DATA_DIR, "users.json");
@@ -45,6 +46,7 @@ function getUser(userId, username = null) {
       username: username || null,
       balance: 0,
       walletAddress: "",
+      withdrawals: [],
       isMining: true,
       lastUpdate: now
     });
@@ -52,6 +54,7 @@ function getUser(userId, username = null) {
 
   const user = users.get(key);
   if (username) user.username = username;
+  if (!Array.isArray(user.withdrawals)) user.withdrawals = [];
 
   if (user.isMining) {
     const elapsed = Math.min(Math.max(0, (now - user.lastUpdate) / 1000), MAX_OFFLINE_SECONDS);
@@ -70,6 +73,8 @@ app.get("/api/state", (req, res) => {
     balance: Number(user.balance.toFixed(4)),
     walletAddress: user.walletAddress || "",
     isMining: user.isMining,
+    minWithdraw: MIN_WITHDRAW,
+    withdrawalsCount: user.withdrawals.length,
     ratePerSecond: RATE_PER_SECOND
   });
 });
@@ -105,6 +110,42 @@ app.post("/api/wallet", (req, res) => {
   saveUsers();
 
   res.json({ ok: true, walletAddress: user.walletAddress });
+});
+
+app.post("/api/withdraw", (req, res) => {
+  const { userId, username, amount } = req.body || {};
+  const user = getUser(userId, username);
+
+  if (!user.walletAddress || user.walletAddress.length < 6) {
+    return res.status(400).json({ ok: false, error: "اربط محفظتك أولًا قبل السحب" });
+  }
+
+  const reqAmount = typeof amount === "number" && amount > 0 ? amount : user.balance;
+  if (reqAmount < MIN_WITHDRAW) {
+    return res.status(400).json({ ok: false, error: `الحد الأدنى للسحب ${MIN_WITHDRAW.toFixed(4)}` });
+  }
+
+  if (reqAmount > user.balance + 1e-6) {
+    return res.status(400).json({ ok: false, error: "الرصيد غير كافٍ للسحب" });
+  }
+
+  const withdrawn = Number(Math.min(reqAmount, user.balance).toFixed(4));
+  user.balance = Math.max(0, Number((user.balance - withdrawn).toFixed(4)));
+  user.withdrawals.push({
+    amount: withdrawn,
+    walletAddress: user.walletAddress,
+    status: "pending",
+    createdAt: new Date().toISOString()
+  });
+  user.lastUpdate = Date.now();
+  saveUsers();
+
+  res.json({
+    ok: true,
+    withdrawn,
+    balance: user.balance,
+    withdrawalsCount: user.withdrawals.length
+  });
 });
 
 app.get("*", (req, res) => {
