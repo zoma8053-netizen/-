@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Debo Miner — تعدين Debo</title>
+  <title>Debo Miner — تعدين مستمر</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
@@ -40,6 +40,11 @@
       font-size: 12px;
       font-weight: 600;
     }
+    .badge.paused {
+      background: rgba(210, 153, 34, 0.18);
+      color: #e3b341;
+      border-color: rgba(210, 153, 34, 0.4);
+    }
     .balance-box {
       background: #0d1117;
       border: 1px solid #21262d;
@@ -51,19 +56,26 @@
     .label { color: #8b949e; font-size: 13px; margin-bottom: 6px; }
     .balance { font-size: 32px; font-weight: 800; color: #58a6ff; }
     .sub { color: #8b949e; font-size: 12px; margin-top: 6px; }
-    .mine-btn {
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border: none;
       border-radius: 12px;
-      background: #238636;
       color: #fff;
-      font-size: 16px;
+      font-size: 15px;
       font-weight: 700;
       cursor: pointer;
       transition: 0.2s;
     }
-    .mine-btn:active { transform: scale(0.98); }
+    .btn:active { transform: scale(0.98); }
+    .toggle-btn { background: #238636; }
+    .toggle-btn.running { background: #9e6a03; }
+    .boost-btn { background: #1f6feb; }
     .info {
       margin-top: 16px;
       font-size: 12px;
@@ -80,35 +92,40 @@
   <div class="card">
     <div class="header">
       <h2>⛏️ Debo Miner</h2>
-      <span class="badge">متصل</span>
+      <span class="badge" id="modeBadge">يعمل في الخلفية</span>
     </div>
 
     <div class="balance-box">
       <div class="label">رصيد التعدين الحالي</div>
       <div class="balance" id="balance">0.0000</div>
-      <div class="sub" id="userInfo">جاري تحميل بيانات المستخدم...</div>
+      <div class="sub" id="userInfo">جاري مزامنة الرصيد مع الخادم...</div>
     </div>
 
-    <button class="mine-btn" id="mineBtn">تعدين الآن (+0.0500)</button>
+    <div class="actions">
+      <button class="btn toggle-btn running" id="toggleBtn">إيقاف التعدين</button>
+      <button class="btn boost-btn" id="boostBtn">دفعة فورية (+0.0500)</button>
+    </div>
 
     <div class="info">
+      <div><strong>المعدل:</strong> +0.0100 كل 5 ثوانٍ (حتى والواجهة مقفولة)</div>
       <div><strong>المستخدم:</strong> <span id="tgUser">-</span></div>
       <div><strong>الخادم:</strong> <span id="apiHost"></span></div>
-      <div><strong>الحالة:</strong> <span id="statusText">جاهز للتعدين</span></div>
+      <div><strong>الحالة:</strong> <span id="statusText">متصل بالسيرفر</span></div>
     </div>
   </div>
 
   <script>
     const API_BASE = "https://ingenious-reflection-production-2520cc4f.up.railway.app";
-    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    const RATE_PER_SECOND = 0.01 / 5;
 
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
     const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const userKey = user ? `debo_bal_${user.id}` : "debo_bal_guest";
+    const userId = user ? user.id : "guest";
 
     document.getElementById("apiHost").textContent = API_BASE;
     document.getElementById("tgUser").textContent = user
@@ -118,35 +135,98 @@
       ? `معرف الحساب: ${user.id}`
       : "تم الفتح خارج بيانات تليجرام المباشرة";
 
-    let balance = parseFloat(localStorage.getItem(userKey) || "0");
+    let balance = 0;
+    let isMining = true;
+
     const balanceEl = document.getElementById("balance");
     const statusEl = document.getElementById("statusText");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const modeBadge = document.getElementById("modeBadge");
 
-    function renderBalance() {
+    function updateUI() {
       balanceEl.textContent = balance.toFixed(4);
-      localStorage.setItem(userKey, balance.toString());
+      if (isMining) {
+        toggleBtn.textContent = "إيقاف التعدين";
+        toggleBtn.classList.add("running");
+        modeBadge.textContent = "يعمل في الخلفية";
+        modeBadge.classList.remove("paused");
+      } else {
+        toggleBtn.textContent = "تشغيل التعدين";
+        toggleBtn.classList.remove("running");
+        modeBadge.textContent = "متوقف مؤقتًا";
+        modeBadge.classList.add("paused");
+      }
     }
 
-    renderBalance();
-
-    document.getElementById("mineBtn").addEventListener("click", async () => {
-      balance += 0.05;
-      renderBalance();
-      statusEl.textContent = "تمت إضافة نقاط التعدين بنجاح";
-
-      // إرسال إشعار اختياري للسيرفر إذا كان هناك مسار /api/mine
+    async function fetchServerState() {
       try {
-        await fetch(`${API_BASE}/api/mine`, {
+        const res = await fetch(
+          `${API_BASE}/api/state?userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(user && user.username ? user.username : "")}`
+        );
+        const data = await res.json();
+        if (data && data.ok) {
+          balance = Number(data.balance || 0);
+          isMining = Boolean(data.isMining);
+          statusEl.textContent = "تمت مزامنة الأرباح المتراكمة من السيرفر";
+          updateUI();
+        }
+      } catch (_) {
+        statusEl.textContent = "تعذر الاتصال بالسيرفر حاليًا";
+      }
+    }
+
+    toggleBtn.addEventListener("click", async () => {
+      const nextState = !isMining;
+      try {
+        const res = await fetch(`${API_BASE}/api/mine`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            userId: user ? user.id : null,
+            userId,
             username: user ? user.username : null,
-            balance
+            isMining: nextState
           })
         });
+        const data = await res.json();
+        if (data && data.ok) {
+          balance = Number(data.balance || balance);
+          isMining = Boolean(data.isMining);
+          statusEl.textContent = isMining ? "تم استئناف التعدين على السيرفر" : "تم إيقاف التعدين مؤقتًا";
+          updateUI();
+        }
       } catch (_) {}
     });
+
+    document.getElementById("boostBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/mine`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            userId,
+            username: user ? user.username : null,
+            bonus: 0.05
+          })
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          balance = Number(data.balance || balance);
+          statusEl.textContent = "تمت إضافة دفعة فورية (+0.0500) وحفظها";
+          updateUI();
+        }
+      } catch (_) {}
+    });
+
+    // زيادة بصرية سلسة كل ثانية أثناء فتح الواجهة، مع مزامنة دورية مع السيرفر
+    setInterval(() => {
+      if (isMining) {
+        balance += RATE_PER_SECOND;
+        balanceEl.textContent = balance.toFixed(4);
+      }
+    }, 1000);
+
+    setInterval(fetchServerState, 15000);
+    fetchServerState();
   </script>
 </body>
 </html>
