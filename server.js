@@ -57,7 +57,17 @@ function getUserId(initData) {
 }
 
 function defaultUser() {
-  return { balance: 0, tap_power: 1, energy: 500, max_energy: 500, auto_cps: 1 };
+  return {
+    balance: 0,
+    tap_power: 1,
+    energy: 500,
+    max_energy: 500,
+    auto_cps: 1,
+    wallet_address: "",
+    wallet_network: "TON",
+    daily_claimed: false,
+    auto_task_claimed: false
+  };
 }
 
 app.get("/state", (req, res) => {
@@ -69,7 +79,7 @@ app.get("/state", (req, res) => {
     users[uid] = defaultUser();
     saveUsers(users);
   }
-  res.json(users[uid]);
+  res.json({ ...defaultUser(), ...users[uid] });
 });
 
 app.post("/state", (req, res) => {
@@ -77,7 +87,7 @@ app.post("/state", (req, res) => {
   if (!uid) return res.status(401).json({ error: "unauthorized" });
 
   const users = loadUsers();
-  const prev = users[uid] || defaultUser();
+  const prev = { ...defaultUser(), ...(users[uid] || {}) };
   const b = req.body || {};
 
   users[uid] = {
@@ -85,7 +95,11 @@ app.post("/state", (req, res) => {
     tap_power: Number.isFinite(Number(b.tap_power)) ? Math.max(1, Math.floor(Number(b.tap_power))) : prev.tap_power,
     energy: Number.isFinite(Number(b.energy)) ? Math.max(0, Math.floor(Number(b.energy))) : prev.energy,
     max_energy: Number.isFinite(Number(b.max_energy)) ? Math.max(100, Math.floor(Number(b.max_energy))) : prev.max_energy,
-    auto_cps: Number.isFinite(Number(b.auto_cps)) ? Math.max(1, Math.floor(Number(b.auto_cps))) : prev.auto_cps
+    auto_cps: Number.isFinite(Number(b.auto_cps)) ? Math.max(1, Math.floor(Number(b.auto_cps))) : prev.auto_cps,
+    wallet_address: typeof b.wallet_address === "string" ? b.wallet_address.trim() : prev.wallet_address,
+    wallet_network: typeof b.wallet_network === "string" && b.wallet_network.trim() ? b.wallet_network.trim() : prev.wallet_network,
+    daily_claimed: typeof b.daily_claimed === "boolean" ? b.daily_claimed : prev.daily_claimed,
+    auto_task_claimed: typeof b.auto_task_claimed === "boolean" ? b.auto_task_claimed : prev.auto_task_claimed
   };
 
   saveUsers(users);
