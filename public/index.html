@@ -35,14 +35,18 @@
     .btn-mine { background: #238636; }
     .btn-boost { background: #1f6feb; }
     .btn-wallet { background: #8957e5; padding: 10px 14px; border-radius: 10px; }
-    .wallet-box {
+    .btn-withdraw { width: 100%; background: #d29922; color: #0d1117; margin-bottom: 12px; }
+    .panel {
       background: #0d1117; border: 1px solid #21262d; border-radius: 14px;
       padding: 14px; margin-bottom: 14px;
     }
-    .wallet-row { display: flex; gap: 8px; margin-top: 8px; }
+    .row { display: flex; gap: 8px; margin-top: 8px; align-items: center; }
     input {
       flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #30363d;
       background: #161b22; color: #f0f6fc; font-size: 13px;
+    }
+    .short-link {
+      color: #58a6ff; text-decoration: none; font-size: 12px; word-break: break-all;
     }
     .status { font-size: 12px; color: #8b949e; text-align: center; }
   </style>
@@ -65,13 +69,23 @@
       <button class="btn-boost" id="boostBtn">دفعة (+0.0500)</button>
     </div>
 
-    <div class="wallet-box">
+    <div class="panel">
       <div class="muted">ربط المحفظة</div>
-      <div class="wallet-row">
+      <div class="row">
         <input id="walletInput" type="text" placeholder="عنوان المحفظة..." />
         <button class="btn-wallet" id="saveWalletBtn">حفظ</button>
       </div>
       <div class="muted" id="walletText" style="margin-top:8px;">غير مرتبطة</div>
+    </div>
+
+    <button class="btn-withdraw" id="withdrawBtn">طلب سحب الرصيد (حد أدنى 1.0000)</button>
+
+    <div class="panel" style="margin-bottom:12px;">
+      <div class="muted">الرابط المختصر للبوت / التطبيق:</div>
+      <div class="row" style="justify-content:space-between;">
+        <a class="short-link" id="shortLink" href="https://t.me/Debo66bot" target="_blank">https://t.me/Debo66bot</a>
+        <button class="btn-wallet" id="copyLinkBtn" style="padding:7px 12px;font-size:12px;">نسخ</button>
+      </div>
     </div>
 
     <div class="status" id="status">جاهز</div>
@@ -79,6 +93,7 @@
 
   <script>
     const API = "https://ingenious-reflection-production-2520cc4f.up.railway.app";
+    const SHORT_URL = "https://t.me/Debo66bot";
     const RATE = 0.01 / 5;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
@@ -90,6 +105,7 @@
 
     let balance = 0;
     let isMining = true;
+    let minWithdraw = 1.0;
 
     const balanceEl = document.getElementById("balance");
     const statusEl = document.getElementById("status");
@@ -97,6 +113,7 @@
     const badgeEl = document.getElementById("badge");
     const walletInput = document.getElementById("walletInput");
     const walletText = document.getElementById("walletText");
+    const withdrawBtn = document.getElementById("withdrawBtn");
 
     document.getElementById("userLabel").textContent = tgUser
       ? `${tgUser.first_name || ""} (${userId})`
@@ -107,6 +124,7 @@
       toggleBtn.textContent = isMining ? "إيقاف التعدين" : "تشغيل التعدين";
       badgeEl.textContent = isMining ? "تعدين تلقائي" : "متوقف";
       badgeEl.className = isMining ? "badge" : "badge off";
+      withdrawBtn.textContent = `طلب سحب الرصيد (حد أدنى ${minWithdraw.toFixed(4)})`;
     }
 
     function renderWallet(addr) {
@@ -125,6 +143,7 @@
         if (d.ok) {
           balance = Number(d.balance || 0);
           isMining = Boolean(d.isMining);
+          if (typeof d.minWithdraw === "number") minWithdraw = d.minWithdraw;
           renderWallet(d.walletAddress || "");
           render();
           statusEl.textContent = "تمت المزامنة مع السيرفر";
@@ -188,6 +207,35 @@
         }
       } catch (_) {
         statusEl.textContent = "تعذر حفظ المحفظة";
+      }
+    };
+
+    withdrawBtn.onclick = async () => {
+      try {
+        const r = await fetch(`${API}/api/withdraw`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, username })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          balance = Number(d.balance || 0);
+          render();
+          statusEl.textContent = `تم تسجيل طلب سحب بقيمة ${Number(d.withdrawn).toFixed(4)}`;
+        } else {
+          statusEl.textContent = d.error || "تعذر تنفيذ السحب";
+        }
+      } catch (_) {
+        statusEl.textContent = "خطأ في الاتصال أثناء السحب";
+      }
+    };
+
+    document.getElementById("copyLinkBtn").onclick = async () => {
+      try {
+        await navigator.clipboard.writeText(SHORT_URL);
+        statusEl.textContent = "تم نسخ الرابط المختصر";
+      } catch (_) {
+        statusEl.textContent = SHORT_URL;
       }
     };
 
