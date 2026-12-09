@@ -40,7 +40,6 @@
       padding: 14px 14px 24px;
     }
 
-    /* الشريط العلوي */
     .topbar {
       display: flex;
       align-items: center;
@@ -60,13 +59,17 @@
       min-width: 0;
     }
 
-    .avatar {
+    .avatar-badge {
       width: 40px;
       height: 40px;
       border-radius: 50%;
       border: 2px solid var(--gold);
-      object-fit: cover;
-      background: #1d170a;
+      background: linear-gradient(135deg, #ffe680, #8f6000);
+      color: #1a1200;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: 1rem;
       flex-shrink: 0;
     }
 
@@ -99,7 +102,6 @@
       flex-shrink: 0;
     }
 
-    /* البطاقات والأقسام */
     .tab-view { display: none; margin-top: 14px; }
     .tab-view.active { display: block; }
 
@@ -122,7 +124,6 @@
       margin: 0 0 12px;
     }
 
-    /* شاشة التعدين */
     .balance-box {
       text-align: center;
       padding: 8px 0 4px;
@@ -144,29 +145,33 @@
       background: linear-gradient(135deg, #ffffff, var(--gold-light) 35%, var(--gold) 70%, var(--gold-dark));
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      text-shadow: 0 0 25px rgba(245, 197, 66, 0.25);
     }
 
-    .gif-banner {
-      display: flex;
+    .live-badge {
+      display: inline-flex;
       align-items: center;
-      justify-content: center;
-      gap: 10px;
+      gap: 8px;
       margin: 8px auto 2px;
       padding: 6px 12px;
       border-radius: 999px;
       background: rgba(245, 197, 66, 0.08);
       border: 1px solid rgba(245, 197, 66, 0.25);
-      width: fit-content;
       font-size: 0.78rem;
       color: var(--gold-light);
     }
 
-    .gif-banner img {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      object-fit: cover;
+    .pulse-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.6; }
     }
 
     .mine-stage {
@@ -222,20 +227,19 @@
       transform: scale(0.94);
     }
 
-    .coin-gif {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid rgba(35, 22, 0, 0.45);
+    .coin-emblem {
+      font-size: 2.3rem;
+      font-weight: 900;
+      color: #241700;
+      line-height: 1;
       margin-bottom: 4px;
     }
 
     .coin-txt {
       font-weight: 900;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       color: #1f1400;
-      letter-spacing: 0.5px;
+      letter-spacing: 0.6px;
     }
 
     .float-gain {
@@ -254,7 +258,6 @@
       100% { opacity: 0; transform: translateY(-68px) scale(1.15); }
     }
 
-    /* الطاقة والنقر التلقائي */
     .stats-row {
       display: flex;
       justify-content: space-between;
@@ -302,7 +305,6 @@
       color: var(--text-muted);
     }
 
-    /* الأزرار والنماذج */
     .btn {
       border: 1px solid var(--gold);
       border-radius: 12px;
@@ -405,7 +407,6 @@
       white-space: nowrap;
     }
 
-    /* شريط التنقل السفلي */
     .bottom-nav {
       position: fixed;
       bottom: 0;
@@ -450,7 +451,6 @@
       flex-shrink: 0;
     }
 
-    /* نافذة ربط المحفظة */
     .modal-backdrop {
       display: none;
       position: fixed;
@@ -466,4 +466,525 @@
 
     .modal-card {
       width: 100%;
-      
+      max-width: 400px;
+      background: linear-gradient(160deg, #1d170b, #100e13);
+      border: 1px solid var(--gold);
+      border-radius: 18px;
+      padding: 16px;
+    }
+  </style>
+</head>
+<body>
+  <svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-mine" viewBox="0 0 24 24">
+      <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm1 15h-2v-1.1a3.5 3.5 0 0 1-2.5-1.5l1.4-1.4A2 2 0 0 0 12 13.7c1.1 0 1.8-.5 1.8-1.2 0-.8-.7-1.1-2-1.5-1.8-.5-3.2-1.2-3.2-3a2.9 2.9 0 0 1 2.4-2.8V5h2v1.2a3.3 3.3 0 0 1 2.1 1.3l-1.3 1.4a1.8 1.8 0 0 0-1.6-.8c-1 0-1.6.5-1.6 1.1 0 .7.7 1 2.1 1.4 1.9.5 3.1 1.3 3.1 3.1 0 1.6-1.1 2.7-2.6 3V17z"/>
+    </symbol>
+    <symbol id="i-boost" viewBox="0 0 24 24">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/>
+    </symbol>
+    <symbol id="i-tasks" viewBox="0 0 24 24">
+      <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>
+    </symbol>
+    <symbol id="i-friends" viewBox="0 0 24 24">
+      <path d="M16 11c1.66 0 3-1.34 3-3s-1.34-3-3-3-3 1.34-3 3 1.34 3 3 3zm-8 0c1.66 0 3-1.34 3-3S9.66 5 8 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+    </symbol>
+    <symbol id="i-wallet" viewBox="0 0 24 24">
+      <path d="M21 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-1 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM6 5h13V3H6a2 2 0 0 0-2 2v1.1A3.9 3.9 0 0 1 6 5z"/>
+    </symbol>
+  </svg>
+
+  <div class="app">
+    <header class="topbar">
+      <div class="user-box">
+        <div class="avatar-badge" id="avatarLetter">G</div>
+        <div>
+          <div class="user-name" id="userName">معدّن ذهبي</div>
+          <div class="status-pill" id="syncStatus">جاهز</div>
+        </div>
+      </div>
+      <button class="wallet-chip" id="openWalletModalBtn">
+        <svg class="ico"><use href="#i-wallet"/></svg>
+        <span id="walletShort">ربط المحفظة</span>
+      </button>
+    </header>
+
+    <section class="tab-view active" id="tab-mine">
+      <div class="card">
+        <div class="balance-box">
+          <div class="balance-label">
+            <svg class="ico" style="color:var(--gold)"><use href="#i-mine"/></svg>
+            <span>رصيد الذهب الملكي</span>
+          </div>
+          <div class="balance-value" id="balanceTxt">0</div>
+          <div class="live-badge">
+            <span class="pulse-dot"></span>
+            <span>تعدين نشط • قوة النقرة <strong id="tapStat">1</strong></span>
+          </div>
+        </div>
+
+        <div class="mine-stage" id="mineStage">
+          <div class="gold-coin" id="goldCoin">
+            <div class="coin-emblem">★</div>
+            <span class="coin-txt">GOLD VIP</span>
+          </div>
+        </div>
+
+        <div class="stats-row">
+          <span>الطاقة: <strong id="energyTxt">500 / 500</strong></span>
+          <span>تلقائي: <strong id="autoRateTxt">1 / ثانية</strong></span>
+        </div>
+        <div class="energy-bar">
+          <div class="energy-fill" id="energyFill"></div>
+        </div>
+
+        <div class="auto-box">
+          <div class="auto-info">
+            <strong id="autoStateTitle">النقر التلقائي: متوقف</strong>
+            <span id="autoStateSub">يستهلك طاقة تلقائياً ويجمع الذهب كل ثانية</span>
+          </div>
+          <button class="btn off" id="toggleAutoBtn">تشغيل</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="tab-boost">
+      <div class="card">
+        <h3 class="section-title">
+          <svg class="ico"><use href="#i-boost"/></svg>
+          <span>ترقيات التعدين والنقر التلقائي</span>
+        </h3>
+
+        <div class="list-item">
+          <div class="item-left">
+            <svg class="ico" style="color:var(--gold);width:26px;height:26px"><use href="#i-mine"/></svg>
+            <div>
+              <div class="item-title">قوة النقرة اليدوية</div>
+              <div class="item-sub">الحالية: <span id="bTapVal">1</span> ذهب/نقرة</div>
+            </div>
+          </div>
+          <button class="btn" id="buyTapBtn">ترقية (50)</button>
+        </div>
+
+        <div class="list-item">
+          <div class="item-left">
+            <svg class="ico" style="color:var(--gold);width:26px;height:26px"><use href="#i-boost"/></svg>
+            <div>
+              <div class="item-title">سرعة النقر التلقائي</div>
+              <div class="item-sub">الحالية: <span id="bAutoVal">1</span> نقرة/ثانية</div>
+            </div>
+          </div>
+          <button class="btn" id="buyAutoBtn">ترقية (100)</button>
+        </div>
+
+        <div class="list-item">
+          <div class="item-left">
+            <svg class="ico" style="color:var(--gold);width:26px;height:26px"><use href="#i-wallet"/></svg>
+            <div>
+              <div class="item-title">سعة البطارية والطاقة</div>
+              <div class="item-sub">الحد الأقصى: <span id="bEnergyVal">500</span></div>
+            </div>
+          </div>
+          <button class="btn" id="buyEnergyBtn">ترقية (75)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="tab-wallet">
+      <div class="card">
+        <h3 class="section-title">
+          <svg class="ico"><use href="#i-wallet"/></svg>
+          <span>المحفظة وربط العنوان</span>
+        </h3>
+        <div class="wallet-badge" id="walletAddressBox">لم يتم ربط محفظة بعد</div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="flex:1" id="connectTonBtn">ربط محفظة TON</button>
+          <button class="btn secondary" id="editWalletBtn">إدخال عنوان</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">إيداع رصيد (Deposit)</h3>
+        <input type="number" id="depositAmount" placeholder="أدخل كمية الإيداع (مثال: 100)" min="1" />
+        <button class="btn" style="width:100%" id="confirmDepositBtn">تأكيد الإيداع</button>
+      </div>
+
+      <div class="card">
+        <h3 class="section-title">سحب الأرباح (Withdraw)</h3>
+        <input type="text" id="withdrawAddr" placeholder="عنوان المحفظة المستلمة" />
+        <input type="number" id="withdrawAmount" placeholder="كمية السحب (الحد الأدنى 100)" min="100" />
+        <button class="btn" style="width:100%" id="confirmWithdrawBtn">طلب سحب</button>
+        <div class="item-sub" id="withdrawMsg" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="tab-tasks">
+      <div class="card">
+        <h3 class="section-title">
+          <svg class="ico"><use href="#i-tasks"/></svg>
+          <span>المهام اليومية السريعة</span>
+        </h3>
+
+        <div class="list-item">
+          <div class="item-left">
+            <svg class="ico" style="color:var(--gold);width:24px;height:24px"><use href="#i-tasks"/></svg>
+            <div>
+              <div class="item-title">مكافأة الدخول اليومية</div>
+              <div class="item-sub">جائزة: +250 ذهب</div>
+            </div>
+          </div>
+          <button class="btn" id="taskDailyBtn">استلام</button>
+        </div>
+
+        <div class="list-item">
+          <div class="item-left">
+            <svg class="ico" style="color:var(--gold);width:24px;height:24px"><use href="#i-boost"/></svg>
+            <div>
+              <div class="item-title">تفعيل النقر التلقائي</div>
+              <div class="item-sub">جائزة: +150 ذهب</div>
+            </div>
+          </div>
+          <button class="btn" id="taskAutoBtn">استلام</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="tab-view" id="tab-friends">
+      <div class="card">
+        <h3 class="section-title">
+          <svg class="ico"><use href="#i-friends"/></svg>
+          <span>دعوة الأصدقاء</span>
+        </h3>
+        <div class="item-sub">شارك رابط الدعوة واحصل على مكافأة لكل صديق ينضم عبر البوت.</div>
+        <div class="copy-box">
+          <span id="refLinkTxt">https://t.me/bot?start=ref_guest</span>
+          <button class="btn" id="copyRefBtn">نسخ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="walletModal">
+    <div class="modal-card">
+      <h3 class="section-title">ربط المحفظة الرقمية</h3>
+      <select id="walletNetwork">
+        <option value="TON">شبكة TON</option>
+        <option value="TRC20">شبكة USDT TRC20</option>
+        <option value="BEP20">شبكة BNB / BEP20</option>
+      </select>
+      <input type="text" id="walletInput" placeholder="الصق عنوان المحفظة هنا..." />
+      <div style="display:flex;gap:8px;">
+        <button class="btn" style="flex:1" id="saveWalletBtn">حفظ المحفظة</button>
+        <button class="btn secondary" id="closeWalletModalBtn">إغلاق</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <div class="nav-grid">
+      <button class="nav-btn active" data-tab="mine">
+        <svg class="ico"><use href="#i-mine"/></svg>
+        <span>التعدين</span>
+      </button>
+      <button class="nav-btn" data-tab="boost">
+        <svg class="ico"><use href="#i-boost"/></svg>
+        <span>التطوير</span>
+      </button>
+      <button class="nav-btn" data-tab="wallet">
+        <svg class="ico"><use href="#i-wallet"/></svg>
+        <span>المحفظة</span>
+      </button>
+      <button class="nav-btn" data-tab="tasks">
+        <svg class="ico"><use href="#i-tasks"/></svg>
+        <span>المهام</span>
+      </button>
+      <button class="nav-btn" data-tab="friends">
+        <svg class="ico"><use href="#i-friends"/></svg>
+        <span>الأصدقاء</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    const API = "";
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    const state = {
+      balance: 0,
+      tap_power: 1,
+      energy: 500,
+      max_energy: 500,
+      auto_cps: 1,
+      auto_on: false,
+      wallet_address: "",
+      wallet_network: "TON",
+      daily_claimed: false,
+      auto_task_claimed: false
+    };
+
+    const $ = (id) => document.getElementById(id);
+
+    const tgUser = tg?.initDataUnsafe?.user;
+    if (tgUser) {
+      const displayName = [tgUser.first_name, tgUser.last_name].filter(Boolean).join(" ") || tgUser.username || "معدّن ذهبي";
+      $("userName").textContent = displayName;
+      $("avatarLetter").textContent = displayName.trim().charAt(0).toUpperCase() || "G";
+      const botUser = tg?.initDataUnsafe?.receiver?.username || "bot";
+      $("refLinkTxt").textContent = `https://t.me/${botUser}?start=ref_${tgUser.id}`;
+    }
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-view").forEach((v) => v.classList.remove("active"));
+        btn.classList.add("active");
+        $(`tab-${btn.dataset.tab}`).classList.add("active");
+      });
+    });
+
+    function shortAddr(addr) {
+      if (!addr) return "ربط المحفظة";
+      if (addr.length <= 12) return addr;
+      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    }
+
+    function render() {
+      const balFloor = Math.floor(state.balance);
+      const enFloor = Math.floor(state.energy);
+
+      $("balanceTxt").textContent = balFloor.toLocaleString();
+      $("tapStat").textContent = state.tap_power;
+      $("energyTxt").textContent = `${enFloor} / ${state.max_energy}`;
+      $("autoRateTxt").textContent = `${state.auto_cps} / ثانية`;
+      $("energyFill").style.width = `${Math.max(0, Math.min(100, (state.energy / state.max_energy) * 100))}%`;
+
+      $("autoStateTitle").textContent = `النقر التلقائي: ${state.auto_on ? "يعمل الآن" : "متوقف"}`;
+      $("toggleAutoBtn").textContent = state.auto_on ? "إيقاف" : "تشغيل";
+      $("toggleAutoBtn").className = state.auto_on ? "btn" : "btn off";
+
+      $("bTapVal").textContent = state.tap_power;
+      $("bAutoVal").textContent = state.auto_cps;
+      $("bEnergyVal").textContent = state.max_energy;
+
+      const tapCost = state.tap_power * 50;
+      const autoCost = state.auto_cps * 100;
+      const energyCost = Math.floor(state.max_energy * 0.15);
+
+      $("buyTapBtn").textContent = `ترقية (${tapCost})`;
+      $("buyAutoBtn").textContent = `ترقية (${autoCost})`;
+      $("buyEnergyBtn").textContent = `ترقية (${energyCost})`;
+
+      $("walletShort").textContent = shortAddr(state.wallet_address);
+      $("walletAddressBox").textContent = state.wallet_address
+        ? `متصل (${state.wallet_network}): ${state.wallet_address}`
+        : "لم يتم ربط محفظة بعد";
+
+      if (state.wallet_address && !$("withdrawAddr").value) {
+        $("withdrawAddr").value = state.wallet_address;
+      }
+
+      $("taskDailyBtn").textContent = state.daily_claimed ? "مكتمل" : "استلام";
+      $("taskDailyBtn").disabled = Boolean(state.daily_claimed);
+      $("taskAutoBtn").textContent = state.auto_task_claimed ? "مكتمل" : "استلام";
+      $("taskAutoBtn").disabled = Boolean(state.auto_task_claimed);
+    }
+
+    function spawnFloat(x, y, text) {
+      const el = document.createElement("div");
+      el.className = "float-gain";
+      el.textContent = text;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      $("mineStage").appendChild(el);
+      setTimeout(() => el.remove(), 750);
+    }
+
+    function mine(amount, clientX, clientY) {
+      if (state.energy < 1) return;
+      const gain = Math.min(amount, state.energy);
+      state.balance += gain;
+      state.energy -= gain;
+      tg?.HapticFeedback?.impactOccurred("light");
+      const rect = $("mineStage").getBoundingClientRect();
+      const x = clientX != null ? clientX - rect.left : rect.width / 2;
+      const y = clientY != null ? clientY - rect.top : rect.height / 2;
+      spawnFloat(x, y, `+${Math.floor(gain)}`);
+      render();
+    }
+
+    $("goldCoin").addEventListener("pointerdown", (e) => {
+      mine(state.tap_power, e.clientX, e.clientY);
+    });
+
+    $("toggleAutoBtn").addEventListener("click", () => {
+      state.auto_on = !state.auto_on;
+      render();
+    });
+
+    $("buyTapBtn").addEventListener("click", () => {
+      const cost = state.tap_power * 50;
+      if (state.balance >= cost) {
+        state.balance -= cost;
+        state.tap_power += 1;
+        render();
+        sync();
+      }
+    });
+
+    $("buyAutoBtn").addEventListener("click", () => {
+      const cost = state.auto_cps * 100;
+      if (state.balance >= cost) {
+        state.balance -= cost;
+        state.auto_cps += 1;
+        state.auto_on = true;
+        render();
+        sync();
+      }
+    });
+
+    $("buyEnergyBtn").addEventListener("click", () => {
+      const cost = Math.floor(state.max_energy * 0.15);
+      if (state.balance >= cost) {
+        state.balance -= cost;
+        state.max_energy += 100;
+        state.energy = state.max_energy;
+        render();
+        sync();
+      }
+    });
+
+    function openWalletModal() {
+      $("walletNetwork").value = state.wallet_network || "TON";
+      $("walletInput").value = state.wallet_address || "";
+      $("walletModal").classList.add("open");
+    }
+
+    $("openWalletModalBtn").addEventListener("click", openWalletModal);
+    $("editWalletBtn").addEventListener("click", openWalletModal);
+    $("closeWalletModalBtn").addEventListener("click", () => $("walletModal").classList.remove("open"));
+    $("connectTonBtn").addEventListener("click", openWalletModal);
+
+    $("saveWalletBtn").addEventListener("click", () => {
+      const addr = $("walletInput").value.trim();
+      if (!addr) return;
+      state.wallet_network = $("walletNetwork").value;
+      state.wallet_address = addr;
+      $("withdrawAddr").value = addr;
+      $("walletModal").classList.remove("open");
+      render();
+      sync();
+    });
+
+    $("confirmDepositBtn").addEventListener("click", () => {
+      const amt = Math.floor(Number($("depositAmount").value || 0));
+      if (amt <= 0) return;
+      state.balance += amt;
+      $("depositAmount").value = "";
+      render();
+      sync();
+    });
+
+    $("confirmWithdrawBtn").addEventListener("click", () => {
+      const addr = $("withdrawAddr").value.trim() || state.wallet_address;
+      const amt = Math.floor(Number($("withdrawAmount").value || 0));
+      if (!addr) {
+        $("withdrawMsg").textContent = "يرجى إدخال أو ربط عنوان المحفظة أولاً.";
+        return;
+      }
+      if (amt < 100 || state.balance < amt) {
+        $("withdrawMsg").textContent = "الحد الأدنى للسحب 100 ويجب أن يكون الرصيد كافياً.";
+        return;
+      }
+      state.balance -= amt;
+      state.wallet_address = addr;
+      $("withdrawAmount").value = "";
+      $("withdrawMsg").textContent = `تم تسجيل طلب سحب ${amt} ذهب إلى ${addr}`;
+      render();
+      sync();
+    });
+
+    $("taskDailyBtn").addEventListener("click", () => {
+      if (state.daily_claimed) return;
+      state.daily_claimed = true;
+      state.balance += 250;
+      render();
+      sync();
+    });
+
+    $("taskAutoBtn").addEventListener("click", () => {
+      if (state.auto_task_claimed) return;
+      state.auto_task_claimed = true;
+      state.auto_on = true;
+      state.balance += 150;
+      render();
+      sync();
+    });
+
+    $("copyRefBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText($("refLinkTxt").textContent).catch(() => {});
+      $("copyRefBtn").textContent = "تم النسخ";
+      setTimeout(() => ($("copyRefBtn").textContent = "نسخ"), 1500);
+    });
+
+    setInterval(() => {
+      if (state.auto_on && state.energy >= 1) {
+        mine(state.auto_cps);
+      } else if (state.energy < state.max_energy) {
+        state.energy = Math.min(state.max_energy, state.energy + 2);
+        render();
+      }
+    }, 1000);
+
+    async function load() {
+      render();
+      if (!tg?.initData) return;
+      try {
+        const res = await fetch(`${API}/state`, {
+          headers: { "x-init-data": tg.initData }
+        });
+        if (res.ok) {
+          const data = await res.json();
+          Object.assign(state, data);
+          $("syncStatus").textContent = "متصل بالسيرفر";
+          render();
+        }
+      } catch {
+        $("syncStatus").textContent = "وضع محلي";
+      }
+    }
+
+    async function sync() {
+      if (!tg?.initData) return;
+      try {
+        const res = await fetch(`${API}/state`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-init-data": tg.initData
+          },
+          body: JSON.stringify({
+            balance: Math.floor(state.balance),
+            tap_power: state.tap_power,
+            energy: Math.floor(state.energy),
+            max_energy: state.max_energy,
+            auto_cps: state.auto_cps,
+            wallet_address: state.wallet_address,
+            wallet_network: state.wallet_network,
+            daily_claimed: state.daily_claimed,
+            auto_task_claimed: state.auto_task_claimed
+          })
+        });
+        if (res.ok) $("syncStatus").textContent = "تم الحفظ في السيرفر";
+      } catch {
+        $("syncStatus").textContent = "تعذر الحفظ";
+      }
+    }
+
+    load();
+    setInterval(sync, 5000);
+  </script>
+</body>
+</html>
