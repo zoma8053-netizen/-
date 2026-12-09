@@ -3,230 +3,203 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Debo Miner — تعدين مستمر</title>
+  <title>Debo Miner</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
     body {
-      background: #0d1117;
-      color: #f0f6fc;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      padding: 16px;
+      background: #0d1117; color: #f0f6fc; min-height: 100vh;
+      display: flex; justify-content: center; align-items: center; padding: 16px;
     }
     .card {
-      width: 100%;
-      max-width: 420px;
-      background: #161b22;
-      border: 1px solid #30363d;
-      border-radius: 18px;
-      padding: 20px;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.4);
+      width: 100%; max-width: 420px; background: #161b22;
+      border: 1px solid #30363d; border-radius: 18px; padding: 20px;
     }
-    .header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
+    .top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
     .badge {
-      background: rgba(46, 160, 67, 0.18);
-      color: #3fb950;
-      border: 1px solid rgba(46, 160, 67, 0.4);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 12px;
-      font-weight: 600;
+      background: rgba(63,185,80,0.15); color: #3fb950; border: 1px solid rgba(63,185,80,0.4);
+      padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
     }
-    .badge.paused {
-      background: rgba(210, 153, 34, 0.18);
-      color: #e3b341;
-      border-color: rgba(210, 153, 34, 0.4);
+    .badge.off { background: rgba(227,179,65,0.15); color: #e3b341; border-color: rgba(227,179,65,0.4); }
+    .box {
+      background: #0d1117; border: 1px solid #21262d; border-radius: 14px;
+      padding: 16px; text-align: center; margin-bottom: 14px;
     }
-    .balance-box {
-      background: #0d1117;
-      border: 1px solid #21262d;
-      border-radius: 14px;
-      padding: 18px;
-      text-align: center;
-      margin-bottom: 18px;
+    .muted { color: #8b949e; font-size: 12px; }
+    .balance { font-size: 32px; font-weight: 800; color: #58a6ff; margin: 6px 0; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    button {
+      border: none; border-radius: 12px; padding: 13px; color: #fff;
+      font-weight: 700; font-size: 14px; cursor: pointer;
     }
-    .label { color: #8b949e; font-size: 13px; margin-bottom: 6px; }
-    .balance { font-size: 32px; font-weight: 800; color: #58a6ff; }
-    .sub { color: #8b949e; font-size: 12px; margin-top: 6px; }
-    .actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
+    .btn-mine { background: #238636; }
+    .btn-boost { background: #1f6feb; }
+    .btn-wallet { background: #8957e5; padding: 10px 14px; border-radius: 10px; }
+    .wallet-box {
+      background: #0d1117; border: 1px solid #21262d; border-radius: 14px;
+      padding: 14px; margin-bottom: 14px;
     }
-    .btn {
-      width: 100%;
-      padding: 14px;
-      border: none;
-      border-radius: 12px;
-      color: #fff;
-      font-size: 15px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: 0.2s;
+    .wallet-row { display: flex; gap: 8px; margin-top: 8px; }
+    input {
+      flex: 1; padding: 10px 12px; border-radius: 10px; border: 1px solid #30363d;
+      background: #161b22; color: #f0f6fc; font-size: 13px;
     }
-    .btn:active { transform: scale(0.98); }
-    .toggle-btn { background: #238636; }
-    .toggle-btn.running { background: #9e6a03; }
-    .boost-btn { background: #1f6feb; }
-    .info {
-      margin-top: 16px;
-      font-size: 12px;
-      color: #8b949e;
-      line-height: 1.7;
-      background: #0d1117;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid #21262d;
-    }
+    .status { font-size: 12px; color: #8b949e; text-align: center; }
   </style>
 </head>
 <body>
   <div class="card">
-    <div class="header">
-      <h2>⛏️ Debo Miner</h2>
-      <span class="badge" id="modeBadge">يعمل في الخلفية</span>
+    <div class="top">
+      <h2>⛏️ Debo</h2>
+      <span class="badge" id="badge">تعدين تلقائي</span>
     </div>
 
-    <div class="balance-box">
-      <div class="label">رصيد التعدين الحالي</div>
+    <div class="box">
+      <div class="muted">الرصيد الحالي</div>
       <div class="balance" id="balance">0.0000</div>
-      <div class="sub" id="userInfo">جاري مزامنة الرصيد مع الخادم...</div>
+      <div class="muted" id="userLabel">جاري التحميل...</div>
     </div>
 
-    <div class="actions">
-      <button class="btn toggle-btn running" id="toggleBtn">إيقاف التعدين</button>
-      <button class="btn boost-btn" id="boostBtn">دفعة فورية (+0.0500)</button>
+    <div class="grid">
+      <button class="btn-mine" id="toggleBtn">إيقاف التعدين</button>
+      <button class="btn-boost" id="boostBtn">دفعة (+0.0500)</button>
     </div>
 
-    <div class="info">
-      <div><strong>المعدل:</strong> +0.0100 كل 5 ثوانٍ (حتى والواجهة مقفولة)</div>
-      <div><strong>المستخدم:</strong> <span id="tgUser">-</span></div>
-      <div><strong>الخادم:</strong> <span id="apiHost"></span></div>
-      <div><strong>الحالة:</strong> <span id="statusText">متصل بالسيرفر</span></div>
+    <div class="wallet-box">
+      <div class="muted">ربط المحفظة</div>
+      <div class="wallet-row">
+        <input id="walletInput" type="text" placeholder="عنوان المحفظة..." />
+        <button class="btn-wallet" id="saveWalletBtn">حفظ</button>
+      </div>
+      <div class="muted" id="walletText" style="margin-top:8px;">غير مرتبطة</div>
     </div>
+
+    <div class="status" id="status">جاهز</div>
   </div>
 
   <script>
-    const API_BASE = "https://ingenious-reflection-production-2520cc4f.up.railway.app";
-    const RATE_PER_SECOND = 0.01 / 5;
+    const API = "https://ingenious-reflection-production-2520cc4f.up.railway.app";
+    const RATE = 0.01 / 5;
 
     const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
+    if (tg) { tg.ready(); tg.expand(); }
 
-    const user = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
-    const userId = user ? user.id : "guest";
-
-    document.getElementById("apiHost").textContent = API_BASE;
-    document.getElementById("tgUser").textContent = user
-      ? `${user.first_name || ""} (@${user.username || user.id})`
-      : "زائر";
-    document.getElementById("userInfo").textContent = user
-      ? `معرف الحساب: ${user.id}`
-      : "تم الفتح خارج بيانات تليجرام المباشرة";
+    const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+    const userId = tgUser ? tgUser.id : "guest";
+    const username = tgUser ? (tgUser.username || tgUser.first_name || "") : "";
 
     let balance = 0;
     let isMining = true;
 
     const balanceEl = document.getElementById("balance");
-    const statusEl = document.getElementById("statusText");
+    const statusEl = document.getElementById("status");
     const toggleBtn = document.getElementById("toggleBtn");
-    const modeBadge = document.getElementById("modeBadge");
+    const badgeEl = document.getElementById("badge");
+    const walletInput = document.getElementById("walletInput");
+    const walletText = document.getElementById("walletText");
 
-    function updateUI() {
+    document.getElementById("userLabel").textContent = tgUser
+      ? `${tgUser.first_name || ""} (${userId})`
+      : "وضع التجربة";
+
+    function render() {
       balanceEl.textContent = balance.toFixed(4);
-      if (isMining) {
-        toggleBtn.textContent = "إيقاف التعدين";
-        toggleBtn.classList.add("running");
-        modeBadge.textContent = "يعمل في الخلفية";
-        modeBadge.classList.remove("paused");
+      toggleBtn.textContent = isMining ? "إيقاف التعدين" : "تشغيل التعدين";
+      badgeEl.textContent = isMining ? "تعدين تلقائي" : "متوقف";
+      badgeEl.className = isMining ? "badge" : "badge off";
+    }
+
+    function renderWallet(addr) {
+      if (addr) {
+        walletInput.value = addr;
+        walletText.textContent = `المحفظة: ${addr}`;
       } else {
-        toggleBtn.textContent = "تشغيل التعدين";
-        toggleBtn.classList.remove("running");
-        modeBadge.textContent = "متوقف مؤقتًا";
-        modeBadge.classList.add("paused");
+        walletText.textContent = "غير مرتبطة";
       }
     }
 
-    async function fetchServerState() {
+    async function syncState() {
       try {
-        const res = await fetch(
-          `${API_BASE}/api/state?userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(user && user.username ? user.username : "")}`
-        );
-        const data = await res.json();
-        if (data && data.ok) {
-          balance = Number(data.balance || 0);
-          isMining = Boolean(data.isMining);
-          statusEl.textContent = "تمت مزامنة الأرباح المتراكمة من السيرفر";
-          updateUI();
+        const r = await fetch(`${API}/api/state?userId=${encodeURIComponent(userId)}&username=${encodeURIComponent(username)}`);
+        const d = await r.json();
+        if (d.ok) {
+          balance = Number(d.balance || 0);
+          isMining = Boolean(d.isMining);
+          renderWallet(d.walletAddress || "");
+          render();
+          statusEl.textContent = "تمت المزامنة مع السيرفر";
         }
       } catch (_) {
-        statusEl.textContent = "تعذر الاتصال بالسيرفر حاليًا";
+        statusEl.textContent = "تعذر الاتصال بالسيرفر";
       }
     }
 
-    toggleBtn.addEventListener("click", async () => {
-      const nextState = !isMining;
+    toggleBtn.onclick = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/mine`, {
+        const r = await fetch(`${API}/api/mine`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId,
-            username: user ? user.username : null,
-            isMining: nextState
-          })
+          body: JSON.stringify({ userId, username, isMining: !isMining })
         });
-        const data = await res.json();
-        if (data && data.ok) {
-          balance = Number(data.balance || balance);
-          isMining = Boolean(data.isMining);
-          statusEl.textContent = isMining ? "تم استئناف التعدين على السيرفر" : "تم إيقاف التعدين مؤقتًا";
-          updateUI();
+        const d = await r.json();
+        if (d.ok) {
+          balance = Number(d.balance || balance);
+          isMining = Boolean(d.isMining);
+          render();
+          statusEl.textContent = isMining ? "تم تشغيل التعدين" : "تم إيقاف التعدين";
         }
       } catch (_) {}
-    });
+    };
 
-    document.getElementById("boostBtn").addEventListener("click", async () => {
+    document.getElementById("boostBtn").onclick = async () => {
       try {
-        const res = await fetch(`${API_BASE}/api/mine`, {
+        const r = await fetch(`${API}/api/mine`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId,
-            username: user ? user.username : null,
-            bonus: 0.05
-          })
+          body: JSON.stringify({ userId, username, bonus: 0.05 })
         });
-        const data = await res.json();
-        if (data && data.ok) {
-          balance = Number(data.balance || balance);
-          statusEl.textContent = "تمت إضافة دفعة فورية (+0.0500) وحفظها";
-          updateUI();
+        const d = await r.json();
+        if (d.ok) {
+          balance = Number(d.balance || balance);
+          render();
+          statusEl.textContent = "تمت إضافة +0.0500";
         }
       } catch (_) {}
-    });
+    };
 
-    // زيادة بصرية سلسة كل ثانية أثناء فتح الواجهة، مع مزامنة دورية مع السيرفر
+    document.getElementById("saveWalletBtn").onclick = async () => {
+      const walletAddress = walletInput.value.trim();
+      if (walletAddress.length < 6) {
+        statusEl.textContent = "أدخل عنوان محفظة صحيح";
+        return;
+      }
+      try {
+        const r = await fetch(`${API}/api/wallet`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ userId, username, walletAddress })
+        });
+        const d = await r.json();
+        if (d.ok) {
+          renderWallet(d.walletAddress);
+          statusEl.textContent = "تم حفظ المحفظة";
+        } else {
+          statusEl.textContent = d.error || "خطأ في الحفظ";
+        }
+      } catch (_) {
+        statusEl.textContent = "تعذر حفظ المحفظة";
+      }
+    };
+
     setInterval(() => {
       if (isMining) {
-        balance += RATE_PER_SECOND;
+        balance += RATE;
         balanceEl.textContent = balance.toFixed(4);
       }
     }, 1000);
 
-    setInterval(fetchServerState, 15000);
-    fetchServerState();
+    setInterval(syncState, 15000);
+    syncState();
   </script>
 </body>
 </html>
