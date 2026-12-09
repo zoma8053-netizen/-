@@ -376,18 +376,14 @@
       outline: none;
     }
 
-    .ston-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      border-radius: 999px;
-      background: rgba(245, 197, 66, 0.12);
-      border: 1px solid rgba(245, 197, 66, 0.4);
+    .swap-box {
+      background: rgba(245, 197, 66, 0.06);
+      border: 1px solid var(--border-gold);
+      border-radius: 14px;
+      padding: 10px 12px;
+      margin-bottom: 10px;
+      font-size: 0.8rem;
       color: var(--gold-light);
-      font-size: 0.76rem;
-      font-weight: 800;
-      margin-bottom: 9px;
     }
 
     .wallet-badge {
@@ -444,8 +440,8 @@
       max-width: 460px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      padding: 6px 4px;
+      grid-template-columns: repeat(6, 1fr);
+      padding: 6px 2px;
     }
 
     .nav-btn {
@@ -456,8 +452,8 @@
       flex-direction: column;
       align-items: center;
       gap: 3px;
-      padding: 5px 2px;
-      font-size: 0.68rem;
+      padding: 5px 1px;
+      font-size: 0.62rem;
       font-weight: 700;
       cursor: pointer;
     }
@@ -467,8 +463,8 @@
     }
 
     .ico {
-      width: 19px;
-      height: 19px;
+      width: 18px;
+      height: 18px;
       fill: currentColor;
       flex-shrink: 0;
     }
@@ -514,7 +510,7 @@
       <path d="M21 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-1 7a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zM6 5h13V3H6a2 2 0 0 0-2 2v1.1A3.9 3.9 0 0 1 6 5z"/>
     </symbol>
     <symbol id="i-ston" viewBox="0 0 24 24">
-      <path d="M12 2 3 7v10l9 5 9-5V7l-9-5zm0 2.3L18.4 8 12 11.7 5.6 8 12 4.3zM5 9.7l6 3.4v6.6l-6-3.4V9.7zm8 10v-6.6l6-3.4v6.6l-6 3.4z"/>
+      <path d="M6.99 11 3 15l3.99 4v-3H14v-2H6.99v-3zM21 9l-3.99-4v3H10v2h7.01v3L21 9z"/>
     </symbol>
   </svg>
 
@@ -528,8 +524,8 @@
         </div>
       </div>
       <button class="wallet-chip" id="openWalletModalBtn">
-        <svg class="ico"><use href="#i-ston"/></svg>
-        <span id="walletShort">STON.fi</span>
+        <svg class="ico"><use href="#i-wallet"/></svg>
+        <span id="walletShort">المحفظة</span>
       </button>
     </header>
 
@@ -614,66 +610,82 @@
       </div>
     </section>
 
-    <!-- 3. تبويب المحفظة المرتبطة بحساب العضو مع أيقونة STON.fi في السحب والإيداع -->
+    <!-- 3. تبويب المحفظة (العملات/الشبكات الحقيقية فقط + السحب والإيداع) -->
     <section class="tab-view" id="tab-wallet">
       <div class="card">
         <h3 class="section-title">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span>محفظة الحساب وربط STON.fi</span>
+          <svg class="ico"><use href="#i-wallet"/></svg>
+          <span>المحفظة وربط العنوان</span>
         </h3>
         <div class="item-sub" id="walletAccountOwner">حساب العضو: ضيف</div>
         <div class="wallet-badge" id="walletAddressBox">لم يتم ربط محفظة لحسابك بعد</div>
         <div style="display:flex;gap:8px;">
-          <button class="btn" style="flex:1" id="connectStonBtn">
-            <svg class="ico"><use href="#i-ston"/></svg>
-            <span>ربط محفظة STON.fi</span>
-          </button>
+          <button class="btn" style="flex:1" id="connectTonBtn">ربط محفظة TON</button>
           <button class="btn secondary" id="editWalletBtn">تعديل</button>
         </div>
       </div>
 
       <div class="card">
-        <h3 class="section-title">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span>إيداع رصيد (Deposit)</span>
-        </h3>
-        <div class="ston-pill">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span id="depositStonLabel">منصة الربط: STON.fi</span>
-        </div>
-        <select id="depositChannel">
-          <option value="STON.fi">STON.fi</option>
-          <option value="TON">TON Wallet</option>
-          <option value="TRC20">USDT TRC20</option>
+        <h3 class="section-title">إيداع رصيد (Deposit)</h3>
+        <select id="depositNetwork">
+          <option value="TON">TON</option>
+          <option value="USDT TRC20">USDT TRC20</option>
+          <option value="BNB BEP20">BNB BEP20</option>
         </select>
         <input type="number" id="depositAmount" placeholder="أدخل كمية الإيداع (مثال: 100)" min="1" />
-        <button class="btn" style="width:100%" id="confirmDepositBtn">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span>تأكيد الإيداع</span>
-        </button>
+        <button class="btn" style="width:100%" id="confirmDepositBtn">تأكيد الإيداع</button>
       </div>
 
       <div class="card">
+        <h3 class="section-title">سحب الأرباح (Withdraw)</h3>
+        <select id="withdrawNetwork">
+          <option value="TON">TON</option>
+          <option value="USDT TRC20">USDT TRC20</option>
+          <option value="BNB BEP20">BNB BEP20</option>
+        </select>
+        <input type="text" id="withdrawAddr" placeholder="عنوان المحفظة المستلمة" />
+        <input type="number" id="withdrawAmount" placeholder="كمية السحب (الحد الأدنى 100)" min="100" />
+        <button class="btn" style="width:100%" id="confirmWithdrawBtn">طلب سحب</button>
+        <div class="item-sub" id="withdrawMsg" style="margin-top:8px;"></div>
+      </div>
+    </section>
+
+    <!-- 4. قسم خاص بـ STON.fi لعملية تغيير العملة (Swap) -->
+    <section class="tab-view" id="tab-ston">
+      <div class="card">
         <h3 class="section-title">
           <svg class="ico"><use href="#i-ston"/></svg>
-          <span>سحب الأرباح (Withdraw)</span>
+          <span>STON.fi • تغيير العملات (Swap)</span>
         </h3>
-        <div class="ston-pill">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span id="withdrawStonLabel">وجهة السحب: STON.fi</span>
+        <div class="item-sub" style="margin-bottom:10px;">
+          منصة STON.fi مخصصة لتغيير ومبادلة العملات بين الأصول المدعومة.
         </div>
-        <select id="withdrawChannel">
-          <option value="STON.fi">STON.fi</option>
-          <option value="TON">TON Wallet</option>
-          <option value="TRC20">USDT TRC20</option>
+
+        <label class="item-sub">من عملة</label>
+        <select id="swapFromCoin">
+          <option value="GOLD">GOLD</option>
+          <option value="TON">TON</option>
+          <option value="USDT">USDT</option>
         </select>
-        <input type="text" id="withdrawAddr" placeholder="عنوان محفظة STON.fi الخاص بحسابك" />
-        <input type="number" id="withdrawAmount" placeholder="كمية السحب (الحد الأدنى 100)" min="100" />
-        <button class="btn" style="width:100%" id="confirmWithdrawBtn">
-          <svg class="ico"><use href="#i-ston"/></svg>
-          <span>طلب سحب عبر STON.fi</span>
-        </button>
-        <div class="item-sub" id="withdrawMsg" style="margin-top:8px;"></div>
+
+        <label class="item-sub">إلى عملة</label>
+        <select id="swapToCoin">
+          <option value="TON">TON</option>
+          <option value="USDT">USDT</option>
+          <option value="GOLD">GOLD</option>
+        </select>
+
+        <input type="number" id="swapAmount" placeholder="أدخل الكمية المراد تغييرها" min="1" />
+
+        <div class="swap-box" id="swapEstimateBox">
+          التقدير: 0
+        </div>
+
+        <div style="display:flex;gap:8px;">
+          <button class="btn" style="flex:1" id="execSwapBtn">تنفيذ التغيير</button>
+          <button class="btn secondary" id="openStonSiteBtn">فتح STON.fi</button>
+        </div>
+        <div class="item-sub" id="swapMsg" style="margin-top:8px;"></div>
       </div>
     </section>
 
@@ -729,19 +741,15 @@
 
   <div class="modal-backdrop" id="walletModal">
     <div class="modal-card">
-      <h3 class="section-title">
-        <svg class="ico"><use href="#i-ston"/></svg>
-        <span>ربط المحفظة بحسابك (STON.fi)</span>
-      </h3>
-      <div class="item-sub" id="modalAccountLabel" style="margin-bottom:8px;"></div>
+      <h3 class="section-title">ربط المحفظة الرقمية</h3>
       <select id="walletNetwork">
-        <option value="STON.fi">STON.fi</option>
-        <option value="TON">TON Wallet</option>
-        <option value="TRC20">USDT TRC20</option>
+        <option value="TON">TON</option>
+        <option value="USDT TRC20">USDT TRC20</option>
+        <option value="BNB BEP20">BNB BEP20</option>
       </select>
-      <input type="text" id="walletInput" placeholder="الصق عنوان محفظة STON.fi الخاص بحسابك..." />
+      <input type="text" id="walletInput" placeholder="الصق عنوان المحفظة هنا..." />
       <div style="display:flex;gap:8px;">
-        <button class="btn" style="flex:1" id="saveWalletBtn">حفظ لحسابي</button>
+        <button class="btn" style="flex:1" id="saveWalletBtn">حفظ المحفظة</button>
         <button class="btn secondary" id="closeWalletModalBtn">إغلاق</button>
       </div>
     </div>
@@ -758,6 +766,10 @@
         <span>التطوير</span>
       </button>
       <button class="nav-btn" data-tab="wallet">
+        <svg class="ico"><use href="#i-wallet"/></svg>
+        <span>المحفظة</span>
+      </button>
+      <button class="nav-btn" data-tab="ston">
         <svg class="ico"><use href="#i-ston"/></svg>
         <span>STON.fi</span>
       </button>
@@ -788,7 +800,7 @@
       auto_cps: 1,
       auto_on: false,
       wallet_address: "",
-      wallet_network: "STON.fi",
+      wallet_network: "TON",
       daily_claimed: false,
       auto_task_claimed: false
     };
@@ -821,8 +833,6 @@
     }
 
     $("walletAccountOwner").textContent = `مرتبط بحساب العضو: ${accountLabel}`;
-    $("modalAccountLabel").textContent = `سيتم ربط المحفظة بالحساب: ${accountLabel}`;
-
     const refData = buildReferralLink();
     $("refLinkTxt").textContent = refData.link;
     $("refOwnerInfo").textContent = refData.label;
@@ -837,15 +847,56 @@
     });
 
     function shortAddr(addr) {
-      if (!addr) return "STON.fi";
+      if (!addr) return "المحفظة";
       if (addr.length <= 12) return addr;
       return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
     }
 
+    function updateSwapEstimate() {
+      const fromC = $("swapFromCoin").value;
+      const toC = $("swapToCoin").value;
+      const amt = Math.max(0, Number($("swapAmount").value || 0));
+      if (fromC === toC) {
+        $("swapEstimateBox").textContent = `التقدير: ${amt} ${toC}`;
+        return;
+      }
+      const rates = { GOLD: 1, TON: 500, USDT: 100 };
+      const outVal = (amt * (rates[fromC] || 1)) / (rates[toC] || 1);
+      $("swapEstimateBox").textContent = `التقدير: ${outVal.toFixed(2)} ${toC}`;
+    }
+
+    $("swapFromCoin").addEventListener("change", updateSwapEstimate);
+    $("swapToCoin").addEventListener("change", updateSwapEstimate);
+    $("swapAmount").addEventListener("input", updateSwapEstimate);
+
+    $("openStonSiteBtn").addEventListener("click", () => {
+      const url = "https://app.ston.fi/swap";
+      if (tg?.openLink) tg.openLink(url);
+      else window.open(url, "_blank");
+    });
+
+    $("execSwapBtn").addEventListener("click", () => {
+      const fromC = $("swapFromCoin").value;
+      const toC = $("swapToCoin").value;
+      const amt = Math.floor(Number($("swapAmount").value || 0));
+      if (amt <= 0) return;
+      if (fromC === "GOLD") {
+        if (state.balance < amt) {
+          $("swapMsg").textContent = "رصيد GOLD غير كافٍ.";
+          return;
+        }
+        state.balance -= amt;
+      }
+      $("swapMsg").textContent = `تم تسجيل طلب تغيير ${amt} ${fromC} إلى ${toC} عبر STON.fi`;
+      $("swapAmount").value = "";
+      updateSwapEstimate();
+      render();
+      sync();
+    });
+
     function render() {
       const balFloor = Math.floor(state.balance);
       const enFloor = Math.floor(state.energy);
-      const net = state.wallet_network || "STON.fi";
 
       $("balanceTxt").textContent = balFloor.toLocaleString();
       $("tapStat").textContent = state.tap_power;
@@ -871,13 +922,8 @@
 
       $("walletShort").textContent = shortAddr(state.wallet_address);
       $("walletAddressBox").textContent = state.wallet_address
-        ? `مرتبط (${net}) بحساب ${accountLabel}: ${state.wallet_address}`
+        ? `مرتبط (${state.wallet_network}) بحساب ${accountLabel}: ${state.wallet_address}`
         : `لم يتم ربط محفظة لحساب ${accountLabel} بعد`;
-
-      $("depositChannel").value = net;
-      $("withdrawChannel").value = net;
-      $("depositStonLabel").textContent = `منصة الربط: ${net} • ${accountLabel}`;
-      $("withdrawStonLabel").textContent = `وجهة السحب: ${net} • ${accountLabel}`;
 
       if (state.wallet_address && !$("withdrawAddr").value) {
         $("withdrawAddr").value = state.wallet_address;
@@ -887,6 +933,7 @@
       $("taskDailyBtn").disabled = Boolean(state.daily_claimed);
       $("taskAutoBtn").textContent = state.auto_task_claimed ? "مكتمل" : "استلام";
       $("taskAutoBtn").disabled = Boolean(state.auto_task_claimed);
+      updateSwapEstimate();
     }
 
     function spawnFloat(x, y, text) {
@@ -953,33 +1000,21 @@
       }
     });
 
-    function openWalletModal(preferredNet) {
-      $("walletNetwork").value = preferredNet || state.wallet_network || "STON.fi";
+    function openWalletModal() {
+      $("walletNetwork").value = state.wallet_network || "TON";
       $("walletInput").value = state.wallet_address || "";
       $("walletModal").classList.add("open");
     }
 
-    $("openWalletModalBtn").addEventListener("click", () => openWalletModal("STON.fi"));
-    $("connectStonBtn").addEventListener("click", () => openWalletModal("STON.fi"));
-    $("editWalletBtn").addEventListener("click", () => openWalletModal(state.wallet_network));
+    $("openWalletModalBtn").addEventListener("click", openWalletModal);
+    $("connectTonBtn").addEventListener("click", openWalletModal);
+    $("editWalletBtn").addEventListener("click", openWalletModal);
     $("closeWalletModalBtn").addEventListener("click", () => $("walletModal").classList.remove("open"));
-
-    $("depositChannel").addEventListener("change", (e) => {
-      state.wallet_network = e.target.value;
-      render();
-      sync();
-    });
-
-    $("withdrawChannel").addEventListener("change", (e) => {
-      state.wallet_network = e.target.value;
-      render();
-      sync();
-    });
 
     $("saveWalletBtn").addEventListener("click", () => {
       const addr = $("walletInput").value.trim();
       if (!addr) return;
-      state.wallet_network = $("walletNetwork").value || "STON.fi";
+      state.wallet_network = $("walletNetwork").value || "TON";
       state.wallet_address = addr;
       $("withdrawAddr").value = addr;
       $("walletModal").classList.remove("open");
@@ -990,7 +1025,6 @@
     $("confirmDepositBtn").addEventListener("click", () => {
       const amt = Math.floor(Number($("depositAmount").value || 0));
       if (amt <= 0) return;
-      state.wallet_network = $("depositChannel").value || "STON.fi";
       state.balance += amt;
       $("depositAmount").value = "";
       render();
@@ -1000,9 +1034,9 @@
     $("confirmWithdrawBtn").addEventListener("click", () => {
       const addr = $("withdrawAddr").value.trim() || state.wallet_address;
       const amt = Math.floor(Number($("withdrawAmount").value || 0));
-      const ch = $("withdrawChannel").value || "STON.fi";
+      const net = $("withdrawNetwork").value || "TON";
       if (!addr) {
-        $("withdrawMsg").textContent = "يرجى إدخال أو ربط عنوان محفظة STON.fi لحسابك أولاً.";
+        $("withdrawMsg").textContent = "يرجى إدخال أو ربط عنوان المحفظة أولاً.";
         return;
       }
       if (amt < 100 || state.balance < amt) {
@@ -1010,10 +1044,10 @@
         return;
       }
       state.balance -= amt;
-      state.wallet_network = ch;
+      state.wallet_network = net;
       state.wallet_address = addr;
       $("withdrawAmount").value = "";
-      $("withdrawMsg").textContent = `تم تسجيل طلب سحب ${amt} ذهب عبر ${ch} لحساب ${accountLabel}`;
+      $("withdrawMsg").textContent = `تم تسجيل طلب سحب ${amt} (${net}) إلى ${addr}`;
       render();
       sync();
     });
