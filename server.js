@@ -8,17 +8,17 @@ const ICON_URL = process.env.ICON_URL || 'https://wallet.tg/images/logo-288.png'
 const TWA_RETURN_URL = process.env.TWA_RETURN_URL || 'https://t.me/Debo66bot/Debo';
 const TG_WALLET_URL = 'https://t.me/wallet';
 const DATA_FILE = path.join(__dirname, 'debo-users.json');
+const MANIFEST_FILE = path.join(__dirname, 'tonconnect-manifest.json');
 
 const users = new Map();
 
 function loadUsers() {
   try {
-    if (fs.existsSync(DATA_FILE)) {
-      const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
-      Object.entries(parsed).forEach(([id, u]) => {
-        users.set(id, { ...u, paused: false });
-      });
-    }
+    if (!fs.existsSync(DATA_FILE)) return;
+    const parsed = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
+    Object.entries(parsed).forEach(([id, u]) => {
+      users.set(id, { ...u, paused: false });
+    });
   } catch (err) {
     console.error('Failed to load users:', err);
   }
@@ -80,9 +80,15 @@ function sendJson(res, status, data) {
 function readBody(req) {
   return new Promise((resolve) => {
     let raw = '';
-    req.on('data', (chunk) => { raw += chunk; });
+    req.on('data', (chunk) => {
+      raw += chunk;
+    });
     req.on('end', () => {
-      try { resolve(raw ? JSON.parse(raw) : {}); } catch { resolve({}); }
+      try {
+        resolve(raw ? JSON.parse(raw) : {});
+      } catch {
+        resolve({});
+      }
     });
   });
 }
@@ -936,22 +942,25 @@ function buildHtmlPage(twaReturnUrl, tgWalletUrl) {
 }
 
 const server = http.createServer(async (req, res) => {
-  const parsed = new URL(req.url, getBaseUrl(req));
+  const baseUrl = getBaseUrl(req);
+  const parsed = new URL(req.url, baseUrl);
   const pathname = parsed.pathname;
 
   if (req.method === 'GET' && pathname === '/tonconnect-manifest.json') {
-    const manifestFile = path.join(__dirname, 'tonconnect-manifest.json');
-    if (fs.existsSync(manifestFile)) {
+    if (fs.existsSync(MANIFEST_FILE)) {
       try {
-        const content = fs.readFileSync(manifestFile, 'utf8');
-        res.writeHead(200, {
-          'Content-Type': 'application/json; charset=utf-8',
-          'Access-Control-Allow-Origin': '*'
+        const rawManifest = JSON.parse(fs.readFileSync(MANIFEST_FILE, 'utf8'));
+        const resolvedUrl =
+          rawManifest.url && !String(rawManifest.url).includes('your-railway-domain')
+            ? rawManifest.url
+            : baseUrl;
+        return sendJson(res, 200, {
+          url: resolvedUrl,
+          name: rawManifest.name || 'Debo',
+          iconUrl: rawManifest.iconUrl || ICON_URL
         });
-        return res.end(content);
       } catch {}
     }
-    const baseUrl = getBaseUrl(req);
     return sendJson(res, 200, {
       url: baseUrl,
       name: 'Debo',
