@@ -3,19 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ربط وتأكيد محفظة TON</title>
+  <title>ربط محفظة العضو عبر تليجرام</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #0b1120;
+      --card: #111827;
+      --box: #1e293b;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --accent: #38bdf8;
       --success: #22c55e;
       --warn: #f59e0b;
       --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.08);
+      --border: rgba(255, 255, 255, 0.09);
     }
 
     * {
@@ -31,174 +33,284 @@
       place-items: center;
       background: var(--bg);
       color: var(--text);
-      padding: 20px;
+      padding: 18px;
     }
 
-    .wallet-card {
+    .card {
       width: 100%;
-      max-width: 430px;
+      max-width: 440px;
       background: var(--card);
       border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 24px;
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
       display: flex;
       flex-direction: column;
-      gap: 18px;
+      gap: 16px;
     }
 
-    .wallet-header h1 {
-      font-size: 1.2rem;
+    .header h1 {
+      font-size: 1.18rem;
       margin-bottom: 6px;
     }
 
-    .wallet-header p {
-      font-size: 0.9rem;
+    .header p {
+      font-size: 0.88rem;
       color: var(--muted);
       line-height: 1.5;
     }
 
-    .btn-container {
+    .member-box {
+      background: var(--box);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+    }
+
+    .member-sub {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-top: 2px;
+    }
+
+    .member-id {
+      color: var(--accent);
+      direction: ltr;
+      font-weight: 700;
+      font-size: 0.84rem;
+    }
+
+    .connect-wrap {
       display: flex;
       justify-content: center;
       min-height: 44px;
     }
 
-    .status-box {
-      background: rgba(15, 23, 42, 0.65);
+    .wallet-box {
+      background: var(--box);
       border: 1px solid var(--border);
-      border-radius: 12px;
+      border-radius: 14px;
       padding: 14px;
-      font-size: 0.88rem;
       display: none;
       flex-direction: column;
       gap: 10px;
+      font-size: 0.86rem;
     }
 
-    .status-box.active {
+    .wallet-box.show {
       display: flex;
     }
 
-    .row-top {
+    .row-head {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
-    }
-
-    .status-row {
-      direction: ltr;
-      text-align: left;
-      word-break: break-all;
-      font-size: 0.85rem;
     }
 
     .label {
       color: var(--muted);
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       margin-bottom: 3px;
     }
 
+    .ltr-val {
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      font-size: 0.84rem;
+    }
+
     .badge {
-      display: inline-block;
       padding: 3px 10px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
     }
 
     .badge.pending {
-      background: rgba(245, 158, 11, 0.15);
+      background: rgba(245, 158, 11, 0.16);
       color: var(--warn);
     }
 
-    .badge.verified {
-      background: rgba(34, 197, 94, 0.15);
+    .badge.ok {
+      background: rgba(34, 197, 94, 0.16);
       color: var(--success);
     }
 
-    .badge.failed {
-      background: rgba(239, 68, 68, 0.15);
+    .badge.err {
+      background: rgba(239, 68, 68, 0.16);
       color: #fca5a5;
     }
 
-    .disconnect-btn {
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn {
       width: 100%;
       padding: 10px 14px;
-      border-radius: 10px;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      background: rgba(239, 68, 68, 0.12);
-      color: #fca5a5;
-      font-size: 0.88rem;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      font-size: 0.86rem;
       cursor: pointer;
       display: none;
-      transition: background 0.2s ease;
     }
 
-    .disconnect-btn.visible {
+    .btn.show {
       display: block;
     }
 
-    .disconnect-btn:hover {
-      background: rgba(239, 68, 68, 0.22);
+    .btn-disconnect {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+    }
+
+    .btn-close-tg {
+      background: rgba(56, 189, 248, 0.14);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
     }
   </style>
 </head>
 <body>
-  <main class="wallet-card">
-    <header class="wallet-header">
-      <h1>ربط وتأكيد محفظة TON</h1>
-      <p>صل محفظتك ووقّع طلب التحقق لتأكيد ملكية العنوان وربطه بحسابك.</p>
+  <main class="card">
+    <header class="header">
+      <h1>ربط محفظة العضو عبر تليجرام</h1>
+      <p>يتم ربط محفظة TON الخاصة بك لعرض العنوان والرصيد وتأكيد الملكية مع الحفاظ الكامل على عملاتك.</p>
     </header>
 
-    <div id="ton-connect-btn" class="btn-container"></div>
+    <section class="member-box">
+      <div>
+        <div id="member-name">جاري قراءة بيانات العضو...</div>
+        <div id="member-username" class="member-sub">حساب تليجرام الفردي</div>
+      </div>
+      <div id="member-id" class="member-id"></div>
+    </section>
 
-    <section id="wallet-status" class="status-box" aria-live="polite">
-      <div class="row-top">
-        <span class="label">حالة التحقق</span>
-        <span id="verify-badge" class="badge pending">قيد التحقق</span>
+    <div id="ton-connect-btn" class="connect-wrap"></div>
+
+    <section id="wallet-box" class="wallet-box" aria-live="polite">
+      <div class="row-head">
+        <span class="label">حالة محفظة هذا العضو</span>
+        <span id="status-badge" class="badge pending">بانتظار الربط</span>
       </div>
       <div>
-        <div class="label">العنوان</div>
-        <div id="wallet-address" class="status-row"></div>
+        <div class="label">عنوان المحفظة الخاص بالعضو</div>
+        <div id="wallet-addr" class="ltr-val"></div>
+      </div>
+      <div>
+        <div class="label">رصيد TON (قراءة فقط)</div>
+        <div id="wallet-balance" class="ltr-val">—</div>
       </div>
       <div>
         <div class="label">الشبكة</div>
-        <div id="wallet-network" class="status-row"></div>
+        <div id="wallet-net" class="ltr-val"></div>
       </div>
     </section>
 
-    <button id="disconnect-btn" type="button" class="disconnect-btn">
-      فصل المحفظة
-    </button>
+    <div class="actions">
+      <button id="disconnect-btn" type="button" class="btn btn-disconnect">فصل أو تغيير محفظة العضو</button>
+      <button id="close-tg-btn" type="button" class="btn btn-close-tg">العودة إلى البوت في تليجرام</button>
+    </div>
   </main>
 
   <script>
-    const tg = window.Telegram?.WebApp;
+    const tg = window.Telegram?.WebApp || null;
     if (tg) {
       tg.ready();
       tg.expand();
     }
 
-    const statusBox = document.getElementById('wallet-status');
-    const verifyBadge = document.getElementById('verify-badge');
-    const addressEl = document.getElementById('wallet-address');
-    const networkEl = document.getElementById('wallet-network');
+    const member = tg?.initDataUnsafe?.user || null;
+
+    const memberNameEl = document.getElementById('member-name');
+    const memberUsernameEl = document.getElementById('member-username');
+    const memberIdEl = document.getElementById('member-id');
+    const walletBox = document.getElementById('wallet-box');
+    const statusBadge = document.getElementById('status-badge');
+    const walletAddrEl = document.getElementById('wallet-addr');
+    const walletBalanceEl = document.getElementById('wallet-balance');
+    const walletNetEl = document.getElementById('wallet-net');
     const disconnectBtn = document.getElementById('disconnect-btn');
+    const closeTgBtn = document.getElementById('close-tg-btn');
+
+    if (member?.id) {
+      const fullName = [member.first_name, member.last_name].filter(Boolean).join(' ') || 'عضو تليجرام';
+      memberNameEl.textContent = fullName;
+      memberUsernameEl.textContent = member.username ? `@${member.username}` : 'حساب تليجرام مرتبط';
+      memberIdEl.textContent = `ID: ${member.id}`;
+      closeTgBtn.classList.add('show');
+      closeTgBtn.addEventListener('click', () => tg.close());
+    } else {
+      memberNameEl.textContent = 'تنبيه: افتح الصفحة من داخل تليجرام';
+      memberUsernameEl.textContent = 'لتحديد هوية العضو تلقائياً عبر Telegram WebApp';
+      memberIdEl.textContent = 'No ID';
+    }
 
     let tonConnectUI = null;
 
-    function shortenAddress(addr) {
-      if (!addr || addr.length < 12) return addr;
+    function setBadge(cls, text) {
+      statusBadge.className = `badge ${cls}`;
+      statusBadge.textContent = text;
+    }
+
+    function shortAddr(addr) {
+      if (!addr || addr.length < 14) return addr;
       return `${addr.slice(0, 8)}...${addr.slice(-6)}`;
     }
 
-    function setVerificationBadge(state, text) {
-      verifyBadge.className = `badge ${state}`;
-      verifyBadge.textContent = text;
+    function formatNetwork(chain) {
+      if (chain === -239) return 'TON Mainnet (-239)';
+      if (chain === -3) return 'TON Testnet (-3)';
+      return `Chain ID: ${chain}`;
     }
 
-    async function fetchProofPayload() {
+    async function fetchTonBalance(address, chain) {
+      walletBalanceEl.textContent = 'جاري جلب الرصيد...';
+      try {
+        const rpcBase =
+          chain === -3
+            ? 'https://testnet.toncenter.com/api/v2/getAddressBalance'
+            : 'https://toncenter.com/api/v2/getAddressBalance';
+
+        const res = await fetch(`${rpcBase}?address=${encodeURIComponent(address)}`);
+        const data = await res.json();
+        if (data?.ok && data.result !== undefined) {
+          const tonAmount = (Number(data.result) / 1e9).toFixed(4);
+          walletBalanceEl.textContent = `${tonAmount} TON`;
+        } else {
+          walletBalanceEl.textContent = 'غير متاح حالياً';
+        }
+      } catch {
+        walletBalanceEl.textContent = 'تعذر جلب الرصيد';
+      }
+    }
+
+    async function loadMemberSavedWallet() {
+      if (!member?.id) return;
+      try {
+        const res = await fetch(`/api/wallet/${member.id}`);
+        if (!res.ok) return;
+        const data = await res.json();
+        if (data?.linked && data.wallet?.walletAddress) {
+          walletBox.classList.add('show');
+          walletAddrEl.textContent = `${shortAddr(data.wallet.walletAddress)} (${data.wallet.walletAddress})`;
+          walletNetEl.textContent = formatNetwork(data.wallet.chain);
+          setBadge('ok', data.wallet.proofVerified ? 'محفظة العضو مؤكدة' : 'محفظة العضو مربوطة');
+          await fetchTonBalance(data.wallet.walletAddress, data.wallet.chain);
+        }
+      } catch {}
+    }
+
+    async function prepareProofPayload() {
       if (!tonConnectUI) return;
       tonConnectUI.setConnectRequestParameters({ state: 'loading' });
 
@@ -206,31 +318,29 @@
         const res = await fetch('/api/ton-proof/payload', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg?.initData || null })
+          body: JSON.stringify({
+            telegramUserId: member?.id || null,
+            initData: tg?.initData || null
+          })
         });
-
-        if (!res.ok) throw new Error('تعذر جلب payload');
         const data = await res.json();
+        if (!res.ok || !data?.payload) throw new Error('فشل توليد payload');
 
         tonConnectUI.setConnectRequestParameters({
           state: 'ready',
           value: { tonProof: data.payload }
         });
       } catch (err) {
-        console.error('خطأ أثناء جلب payload:', err);
+        console.error(err);
         tonConnectUI.setConnectRequestParameters(null);
       }
     }
 
-    async function verifyProofOnBackend(wallet) {
-      const proof = wallet.connectItems?.tonProof;
+    async function bindWalletToMember(wallet) {
+      const proofItem = wallet.connectItems?.tonProof;
+      const hasValidProof = proofItem && !('error' in proofItem) && proofItem.proof;
 
-      if (!proof || 'error' in proof) {
-        setVerificationBadge('failed', 'لم يتم التوقيع');
-        return;
-      }
-
-      setVerificationBadge('pending', 'جاري التحقق...');
+      setBadge('pending', 'جاري التحقق وربط محفظة العضو...');
 
       try {
         const res = await fetch('/api/ton-proof/verify', {
@@ -238,52 +348,48 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             initData: tg?.initData || null,
+            telegramUser: member,
             account: wallet.account,
-            tonProof: proof.proof
+            tonProof: hasValidProof ? proofItem.proof : null,
+            allowUnverifiedLink: !hasValidProof
           })
         });
 
         const result = await res.json();
         if (res.ok && result?.verified) {
-          setVerificationBadge('verified', 'مؤكد ومربوط');
+          setBadge('ok', result.wallet?.proofVerified ? 'محفظة العضو مؤكدة' : 'محفظة العضو مربوطة');
         } else {
-          setVerificationBadge('failed', result?.error || 'فشل التحقق');
+          setBadge('err', result?.error || 'فشل ربط المحفظة');
         }
-      } catch (err) {
-        console.error('خطأ أثناء التحقق:', err);
-        setVerificationBadge('failed', 'خطأ بالاتصال');
+      } catch {
+        setBadge('err', 'تعذر الاتصال بالسيرفر');
       }
     }
 
-    async function renderWalletState(wallet) {
+    async function handleWalletChange(wallet) {
       if (wallet) {
-        const addr = wallet.account.address;
-        const chainLabel =
-          wallet.account.chain === -239
-            ? 'TON Mainnet (-239)'
-            : wallet.account.chain === -3
-            ? 'TON Testnet (-3)'
-            : `Chain ID: ${wallet.account.chain}`;
+        walletBox.classList.add('show');
+        walletAddrEl.textContent = `${shortAddr(wallet.account.address)} (${wallet.account.address})`;
+        walletNetEl.textContent = formatNetwork(wallet.account.chain);
+        disconnectBtn.classList.add('show');
 
-        addressEl.textContent = `${shortenAddress(addr)} (${addr})`;
-        networkEl.textContent = chainLabel;
-        statusBox.classList.add('active');
-        disconnectBtn.classList.add('visible');
-
-        await verifyProofOnBackend(wallet);
+        await fetchTonBalance(wallet.account.address, wallet.account.chain);
+        await bindWalletToMember(wallet);
       } else {
-        addressEl.textContent = '';
-        networkEl.textContent = '';
-        statusBox.classList.remove('active');
-        disconnectBtn.classList.remove('visible');
-        setVerificationBadge('pending', 'قيد التحقق');
-        await fetchProofPayload();
+        disconnectBtn.classList.remove('show');
+        walletBalanceEl.textContent = '—';
+        if (!member?.id) {
+          walletBox.classList.remove('show');
+          walletAddrEl.textContent = '';
+          walletNetEl.textContent = '';
+        }
+        await prepareProofPayload();
       }
     }
 
-    async function initApp() {
+    async function init() {
       let manifestUrl = `${window.location.origin}/tonconnect-manifest.json`;
-      let twaReturnUrl = undefined;
+      let twaReturnUrl = '';
 
       try {
         const cfgRes = await fetch('/api/config');
@@ -292,9 +398,7 @@
           if (cfg.manifestUrl) manifestUrl = cfg.manifestUrl;
           if (cfg.twaReturnUrl) twaReturnUrl = cfg.twaReturnUrl;
         }
-      } catch {
-        // استخدام القيم الافتراضية من نفس النطاق
-      }
+      } catch {}
 
       tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
         manifestUrl,
@@ -302,12 +406,14 @@
         ...(twaReturnUrl ? { actionsConfiguration: { twaReturnUrl } } : {})
       });
 
-      await fetchProofPayload();
-      tonConnectUI.onStatusChange(renderWalletState);
+      await loadMemberSavedWallet();
+      await prepareProofPayload();
+
+      tonConnectUI.onStatusChange(handleWalletChange);
 
       tonConnectUI.connectionRestored.then(() => {
         if (tonConnectUI.wallet) {
-          renderWalletState(tonConnectUI.wallet);
+          handleWalletChange(tonConnectUI.wallet);
         }
       });
 
@@ -316,7 +422,7 @@
       });
     }
 
-    initApp();
+    init();
   </script>
 </body>
 </html>
