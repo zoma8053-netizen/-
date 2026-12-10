@@ -19,9 +19,10 @@ app.use(express.static(path.join(__dirname, 'public')));
 
 const BOT_TOKEN = (process.env.BOT_TOKEN || '').trim();
 const EXPECTED_DOMAIN = (process.env.TON_PROOF_DOMAIN || '').trim().toLowerCase();
+const JETTON_MASTER = (process.env.JETTON_MASTER || 'EQDn0ZOUpzMgwDvGoFFvCNoVTd7G5TzimqfBIEQDo1aZ0Cnw').trim();
 const MAX_PROOF_AGE_SEC = 5 * 60;
 const PAYLOAD_TTL_MS = 5 * 60 * 1000;
-const DB_FILE = path.join(__dirname, 'wallets.json');
+const DB_FILE = path.join(__dirname, 'users_db.json');
 
 const client = new TonClient({
   endpoint: process.env.TON_RPC_ENDPOINT || 'https://toncenter.com/api/v2/jsonRPC',
@@ -32,42 +33,61 @@ const pendingPayloads = new Map();
 
 function readDb() {
   try {
-    if (!fs.existsSync(DB_FILE)) return {};
+    if (!fs.existsSync(DB_FILE)) return { users: {} };
     const raw = fs.readFileSync(DB_FILE, 'utf8').trim();
-    return raw ? JSON.parse(raw) : {};
+    const parsed = raw ? JSON.parse(raw) : {};
+    return { users: parsed.users || {} };
   } catch {
-    return {};
+    return { users: {} };
   }
 }
 
-function writeDb(data) {
-  fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf8');
+function writeDb(db) {
+  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
 }
 
-function saveUserWallet(record) {
+function getOrCreateUser(userId, meta = {}) {
   const db = readDb();
-  const key = record.telegramUserId ? `tg_${record.telegramUserId}` : `addr_${record.walletAddress}`;
-  db[key] = record;
-  writeDb(db);
-  return record;
+  const key = String(userId || 'guest');
+  const now = Date.now();
+
+  if (!db.users[key]) {
+    db.users[key] = {
+      telegramUserId: userId || null,
+      username: meta.username || null,
+      firstName: meta.firstName || 'عضو',
+      level: 1,
+      ratePerHour: 0.08,
+      balance: 0,
+      lastClaimAt: now,
+      completedTasks: [],
+      wallet: null
+    };
+    writeDb(db);
+  } else if (meta.username || meta.firstName) {
+    db.users[key].username = meta.username || db.users[key].username;
+    db.users[key].firstName = meta.firstName || db.users[key].firstName;
+    writeDb(db);
+  }
+
+  return { db, key, user: db.users[key] };
 }
 
-function getUserWallet(telegramUserId) {
-  if (!telegramUserId) return null;
-  const db = readDb();
-  return db[`tg_${telegramUserId}`] || null;
+function computePendingMining(user) {
+  const now = Date.now();
+  const elapsedHours = Math.max(0, (now - (user.lastClaimAt || now)) / (1000 * 60 * 60));
+  return Number((elapsedHours * (user.ratePerHour || 0.08)).toFixed(4));
 }
 
 setInterval(() => {
   const now = Date.now();
-  for (const [key, item] of pendingPayloads.entries()) {
-    if (item.expiresAt <= now) pendingPayloads.delete(key);
+  for (const [k, v] of pendingPayloads.entries()) {
+    if (v.expiresAt <= now) pendingPayloads.delete(k);
   }
 }, 60 * 1000);
 
 function verifyTelegramInitData(initData, botToken) {
   if (!initData || !botToken) return { valid: false, user: null };
-
   const params = new URLSearchParams(initData);
   const hash = params.get('hash');
   if (!hash) return { valid: false, user: null };
@@ -98,17 +118,21 @@ function verifyTelegramInitData(initData, botToken) {
   return { valid: true, user };
 }
 
-function resolveTelegramUser(initData, fallbackUser) {
-  if (BOT_TOKEN && initData) {
-    const check = verifyTelegramInitData(initData, BOT_TOKEN);
-    if (check.valid && check.user?.id) {
-      return { verifiedByBotToken: true, user: check.user };
+function resolveUserId(body) {
+  if (BOT_TOKEN && body?.initData) {
+    const tg = verifyTelegramInitData(body.initData, BOT_TOKEN);
+    if (tg.valid && tg.user?.id) {
+      return { id: tg.user.id, username: tg.user.username, firstName: tg.user.first_name };
     }
   }
-  if (fallbackUser?.id) {
-    return { verifiedByBotToken: false, user: fallbackUser };
+  if (body?.telegramUser?.id) {
+    return {
+      id: body.telegramUser.id,
+      username: body.telegramUser.username,
+      firstName: body.telegramUser.first_name
+    };
   }
-  return { verifiedByBotToken: false, user: null };
+  return { id: 'guest', username: null, firstName: 'زائر' };
 }
 
 function extractPubKeyFromDataSlice(slice) {
@@ -122,18 +146,15 @@ function extractPubKeyFromDataSlice(slice) {
 
 async function resolvePublicKey(addressStr, stateInitBase64) {
   const addr = Address.parse(addressStr);
-
   if (stateInitBase64) {
     const stateInitCell = Cell.fromBase64(stateInitBase64);
     const stateInit = loadStateInit(stateInitCell.beginParse());
     const computedAddr = contractAddress(addr.workChain, stateInit);
-
     if (computedAddr.equals(addr) && stateInit.data) {
       const pubKey = extractPubKeyFromDataSlice(stateInit.data.beginParse());
       if (pubKey) return pubKey;
     }
   }
-
   const res = await client.runMethod(addr, 'get_public_key');
   const pubKeyBigInt = res.stack.readBigNumber();
   return Buffer.from(pubKeyBigInt.toString(16).padStart(64, '0'), 'hex');
@@ -200,9 +221,7 @@ async function verifyTonProof(account, tonProof, reqHost) {
   );
 
   const sigBuf = Buffer.from(signature, 'base64');
-  const valid = signVerify(finalHash, sigBuf, pubKey);
-
-  if (!valid) {
+  if (!signVerify(finalHash, sigBuf, pubKey)) {
     return { ok: false, reason: 'فشل التحقق الرياضي من التوقيع' };
   }
 
@@ -228,17 +247,94 @@ app.get('/tonconnect-manifest.json', (req, res) => {
   const baseUrl = (process.env.PUBLIC_BASE_URL || `${proto}://${host}`).replace(/\/+$/, '');
   res.json({
     url: baseUrl,
-    name: process.env.APP_NAME || 'Telegram TON Wallet Connect',
+    name: process.env.APP_NAME || 'Miner & Wallet Mini App',
     iconUrl: process.env.APP_ICON_URL || `${baseUrl}/icon.png`
   });
 });
 
-app.get('/api/wallet/:telegramId', (req, res) => {
-  const record = getUserWallet(req.params.telegramId);
-  if (!record) {
-    return res.status(404).json({ linked: false, error: 'لا توجد محفظة مربوطة لهذا العضو' });
+app.post('/api/state', (req, res) => {
+  const meta = resolveUserId(req.body);
+  const { user } = getOrCreateUser(meta.id, meta);
+  res.json({
+    user: {
+      ...user,
+      pendingMining: computePendingMining(user)
+    }
+  });
+});
+
+app.post('/api/mining/claim', (req, res) => {
+  const meta = resolveUserId(req.body);
+  const { db, key, user } = getOrCreateUser(meta.id, meta);
+  const claimed = computePendingMining(user);
+
+  user.balance = Number(((user.balance || 0) + claimed).toFixed(4));
+  user.lastClaimAt = Date.now();
+  db.users[key] = user;
+  writeDb(db);
+
+  res.json({
+    claimed,
+    user: {
+      ...user,
+      pendingMining: 0
+    }
+  });
+});
+
+app.post('/api/tasks/complete', (req, res) => {
+  const { taskId, reward } = req.body || {};
+  if (!taskId) return res.status(400).json({ ok: false, error: 'معرف المهمة مطلوب' });
+
+  const meta = resolveUserId(req.body);
+  const { db, key, user } = getOrCreateUser(meta.id, meta);
+
+  if (user.completedTasks.includes(taskId)) {
+    return res.status(400).json({ ok: false, error: 'تم إتمام هذه المهمة مسبقاً' });
   }
-  return res.json({ linked: true, wallet: record });
+
+  const amount = Number(reward) > 0 && Number(reward) <= 5 ? Number(reward) : 0.25;
+  user.completedTasks.push(taskId);
+  user.balance = Number(((user.balance || 0) + amount).toFixed(4));
+  db.users[key] = user;
+  writeDb(db);
+
+  res.json({
+    ok: true,
+    reward: amount,
+    user: {
+      ...user,
+      pendingMining: computePendingMining(user)
+    }
+  });
+});
+
+app.get('/api/jetton-balance', async (req, res) => {
+  try {
+    const owner = (req.query.owner || '').trim();
+    if (!owner || !JETTON_MASTER) {
+      return res.status(400).json({ ok: false, error: 'بيانات المحفظة غير مكتملة' });
+    }
+
+    const url = `https://tonapi.io/v2/accounts/${encodeURIComponent(owner)}/jettons/${encodeURIComponent(JETTON_MASTER)}`;
+    const r = await fetch(url);
+    if (!r.ok) return res.status(502).json({ ok: false, error: 'تعذر قراءة الرصيد' });
+
+    const data = await r.json();
+    const decimals = Number(data?.jetton?.decimals ?? 9);
+    const rawBalance = BigInt(data?.balance || '0');
+    const divisor = BigInt(10) ** BigInt(decimals);
+    const whole = rawBalance / divisor;
+    const frac = (rawBalance % divisor).toString().padStart(decimals, '0').slice(0, 4);
+
+    res.json({
+      ok: true,
+      symbol: data?.jetton?.symbol || 'TOKEN',
+      balance: `${whole}.${frac}`
+    });
+  } catch (err) {
+    res.status(500).json({ ok: false, error: err.message || 'خطأ في قراءة الرصيد' });
+  }
 });
 
 app.post('/api/ton-proof/payload', (req, res) => {
@@ -249,16 +345,13 @@ app.post('/api/ton-proof/payload', (req, res) => {
 
 app.post('/api/ton-proof/verify', async (req, res) => {
   try {
-    const { initData, telegramUser, account, tonProof, allowUnverifiedLink } = req.body || {};
+    const { account, tonProof, allowUnverifiedLink } = req.body || {};
     if (!account?.address) {
       return res.status(400).json({ verified: false, error: 'عنوان المحفظة مطلوب' });
     }
 
-    const { verifiedByBotToken, user } = resolveTelegramUser(initData, telegramUser);
-
-    if (BOT_TOKEN && initData && !verifiedByBotToken) {
-      return res.status(401).json({ verified: false, error: 'فشل التحقق من initData الخاص بتليجرام' });
-    }
+    const meta = resolveUserId(req.body);
+    const { db, key, user } = getOrCreateUser(meta.id, meta);
 
     let finalAddress = '';
     let proofVerified = false;
@@ -274,28 +367,29 @@ app.post('/api/ton-proof/verify', async (req, res) => {
       const parsed = Address.parse(account.address);
       finalAddress = parsed.toString({ bounceable: false, testOnly: account.chain === -3 });
     } else {
-      return res.status(400).json({ verified: false, error: 'لم يتم إرسال توقيع TON Proof من المحفظة' });
+      return res.status(400).json({ verified: false, error: 'لم يتم إرسال توقيع TON Proof' });
     }
 
-    const record = {
-      telegramUserId: user?.id || null,
-      username: user?.username || null,
-      firstName: user?.first_name || null,
-      walletAddress: finalAddress,
+    user.wallet = {
+      address: finalAddress,
       chain: account.chain ?? -239,
       proofVerified,
-      verifiedByBotToken,
-      updatedAt: new Date().toISOString()
+      linkedAt: new Date().toISOString()
     };
 
-    saveUserWallet(record);
+    db.users[key] = user;
+    writeDb(db);
 
     return res.json({
       verified: true,
-      wallet: record
+      wallet: user.wallet,
+      user: {
+        ...user,
+        pendingMining: computePendingMining(user)
+      }
     });
   } catch (err) {
-    return res.status(500).json({ verified: false, error: err.message || 'خطأ داخلي في السيرفر' });
+    return res.status(500).json({ verified: false, error: err.message || 'خطأ في السيرفر' });
   }
 });
 
