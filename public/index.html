@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>التعدين والمهام والمحفظة</title>
+  <title>البرنامج المصغر</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
@@ -18,437 +18,239 @@
       --accent: #38bdf8;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
 
     body {
       min-height: 100vh;
       background: radial-gradient(circle at top, var(--bg1), var(--bg2) 70%);
       color: var(--text);
-      padding-bottom: 84px;
+      padding-bottom: 80px;
     }
 
-    .app {
-      max-width: 460px;
-      margin: 0 auto;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
+    .wrap { max-width: 460px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+    .top {
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
     }
 
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 10px 14px;
-      font-size: 0.85rem;
+    .pill { background: rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; direction: ltr; }
+
+    .box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
+      display: flex; flex-direction: column; gap: 12px;
     }
 
-    .pill {
-      background: rgba(255, 255, 255, 0.08);
-      padding: 5px 10px;
-      border-radius: 999px;
-      direction: ltr;
-      font-weight: 600;
+    .bal { font-size: 1.9rem; font-weight: 800; color: var(--gold); text-align: center; direction: ltr; }
+
+    .btn-gold {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(90deg, #d99b26, #f5c451); color: #191103;
+      font-weight: 800; font-size: 0.95rem; cursor: pointer;
     }
 
-    .hero-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 18px;
-      text-align: center;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .balance-big {
-      font-size: 2rem;
-      font-weight: 800;
-      color: var(--gold);
-      direction: ltr;
-    }
-
-    .pending-box {
-      background: rgba(0, 0, 0, 0.25);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-    }
-
-    .pending-num {
-      font-size: 1.35rem;
-      font-weight: 700;
-      color: #fde68a;
-      direction: ltr;
-      margin-top: 4px;
-    }
-
-    .claim-btn {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 14px;
-      background: linear-gradient(90deg, #d99b26, #f5c451);
-      color: #1a1204;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-
-    .section-title {
-      font-size: 1rem;
-      font-weight: 700;
-      margin-top: 4px;
-    }
-
-    .task-card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .task-reward {
-      color: var(--gold);
-      font-weight: 700;
-      font-size: 0.85rem;
-      margin-top: 4px;
-      direction: ltr;
-      text-align: right;
+    .task {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
     }
 
     .task-btn {
-      padding: 9px 14px;
-      border-radius: 11px;
-      border: none;
-      background: var(--accent);
-      color: #06131f;
-      font-weight: 700;
-      cursor: pointer;
-      white-space: nowrap;
+      padding: 8px 12px; border: none; border-radius: 10px; background: var(--accent);
+      color: #05121d; font-weight: 700; cursor: pointer;
     }
 
-    .task-btn.done {
-      background: rgba(34, 197, 94, 0.2);
-      color: #86efac;
-      cursor: default;
+    .task-btn.done { background: rgba(34,197,94,0.2); color: #86efac; cursor: default; }
+
+    .ltr { direction: ltr; text-align: left; word-break: break-all; font-size: 0.84rem; color: var(--muted); }
+
+    .view { display: none; flex-direction: column; gap: 12px; }
+    .view.active { display: flex; }
+
+    .nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: #110d26; border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px;
     }
 
-    .wallet-panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
+    .nav button {
+      background: none; border: none; color: var(--muted);
+      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.78rem; cursor: pointer;
     }
 
-    .ltr {
-      direction: ltr;
-      text-align: left;
-      word-break: break-all;
-      font-size: 0.84rem;
-      color: var(--muted);
+    .nav button.active { color: var(--gold); font-weight: 700; }
+
+    .msg {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
+      padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; display: none; z-index: 50;
     }
 
-    .tab-view {
-      display: none;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .tab-view.active {
-      display: flex;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: #120e29;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      padding: 8px 6px;
-      z-index: 20;
-    }
-
-    .nav-btn {
-      background: transparent;
-      border: none;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      font-size: 0.78rem;
-      padding: 6px;
-      cursor: pointer;
-    }
-
-    .nav-btn.active {
-      color: var(--gold);
-      font-weight: 700;
-    }
-
-    .toast {
-      position: fixed;
-      top: 16px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: #1e293b;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      padding: 10px 16px;
-      border-radius: 12px;
-      font-size: 0.86rem;
-      display: none;
-      z-index: 50;
-    }
-
-    .toast.show {
-      display: block;
-    }
+    .msg.show { display: block; }
   </style>
 </head>
 <body>
-  <div id="toast" class="toast"></div>
+  <div id="msg" class="msg"></div>
 
-  <div class="app">
-    <header class="top-bar">
+  <div class="wrap">
+    <div class="top">
       <div>
-        <div id="u-name">جاري التحميل...</div>
-        <div id="u-sub" style="font-size:0.75rem; color:var(--muted);">المستوى 1</div>
+        <div id="u-name" style="font-weight:700; font-size:0.92rem;">عضو</div>
+        <div id="u-info" style="font-size:0.75rem; color:var(--muted);">المستوى 1</div>
       </div>
-      <div id="u-wallet-pill" class="pill">غير مربوط</div>
-    </header>
+      <div id="u-wallet" class="pill">غير مربوط</div>
+    </div>
 
-    <section id="view-mining" class="tab-view active">
-      <div class="hero-card">
-        <div style="font-size:0.85rem; color:var(--muted);">إجمالي الرصيد</div>
-        <div id="total-balance" class="balance-big">0.0000</div>
-
-        <div class="pending-box">
-          <div style="font-size:0.82rem; color:var(--muted);">أرباح التعدين التلقائي الجاهزة للاستلام</div>
-          <div id="pending-mining" class="pending-num">+0.0000</div>
+    <section id="tab-mining" class="view active">
+      <div class="box">
+        <div style="text-align:center; font-size:0.84rem; color:var(--muted);">الرصيد الكلي</div>
+        <div id="bal-total" class="bal">0.0000</div>
+        <div style="text-align:center; font-size:0.82rem; color:var(--muted);">
+          التعدين التلقائي: <span id="bal-pending" style="color:#fde68a; font-weight:700;">+0.0000</span>
         </div>
-
-        <button id="claim-btn" class="claim-btn" type="button">استلام أرباح التعدين</button>
+        <button id="claim-btn" class="btn-gold" type="button">استلام التعدين</button>
       </div>
     </section>
 
-    <section id="view-tasks" class="tab-view">
-      <div class="section-title">المهام المتاحة</div>
-      <div id="tasks-list" style="display:flex; flex-direction:column; gap:10px;"></div>
+    <section id="tab-tasks" class="view">
+      <div id="tasks-box" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
 
-    <section id="view-wallet" class="tab-view">
-      <div class="wallet-panel">
-        <div class="section-title">ربط محفظة العضو (TON)</div>
-        <p style="font-size:0.84rem; color:var(--muted); line-height:1.5;">
-          اربط محفظتك الخاصة بحسابك في تليجرام مع الحفاظ الكامل على أرصدة وعملاتك.
-        </p>
-
-        <div id="ton-connect-btn" style="display:flex; justify-content:center; min-height:44px;"></div>
-
+    <section id="tab-wallet" class="view">
+      <div class="box">
+        <div style="font-weight:700;">محفظة العضو (TON)</div>
+        <div id="tc-btn" style="display:flex; justify-content:center; min-height:42px;"></div>
         <div>
-          <div style="font-size:0.78rem; color:var(--muted);">عنوان المحفظة المربوط</div>
+          <div style="font-size:0.76rem; color:var(--muted);">العنوان المربوط</div>
           <div id="w-addr" class="ltr">غير مربوط</div>
         </div>
-
         <div>
-          <div style="font-size:0.78rem; color:var(--muted);">رصيد TON (قراءة فقط)</div>
-          <div id="w-ton-bal" class="ltr">—</div>
+          <div style="font-size:0.76rem; color:var(--muted);">رصيد TON</div>
+          <div id="w-ton" class="ltr">—</div>
         </div>
-
         <div>
-          <div style="font-size:0.78rem; color:var(--muted);">رصيد العملة (قراءة فقط)</div>
-          <div id="w-jetton-bal" class="ltr">—</div>
+          <div style="font-size:0.76rem; color:var(--muted);">رصيد العملة</div>
+          <div id="w-jetton" class="ltr">—</div>
         </div>
       </div>
     </section>
   </div>
 
-  <nav class="bottom-nav">
-    <button class="nav-btn active" data-tab="mining" type="button">
-      <span>⛏️</span>
-      <span>التعدين</span>
-    </button>
-    <button class="nav-btn" data-tab="tasks" type="button">
-      <span>📋</span>
-      <span>المهام</span>
-    </button>
-    <button class="nav-btn" data-tab="wallet" type="button">
-      <span>👛</span>
-      <span>المحفظة</span>
-    </button>
+  <nav class="nav">
+    <button class="active" data-t="mining" type="button"><span>⛏️</span><span>التعدين</span></button>
+    <button data-t="tasks" type="button"><span>📋</span><span>المهام</span></button>
+    <button data-t="wallet" type="button"><span>👛</span><span>المحفظة</span></button>
   </nav>
 
   <script>
     const tg = window.Telegram?.WebApp || null;
-    if (tg) {
-      tg.ready();
-      tg.expand();
-    }
-
+    if (tg) { tg.ready(); tg.expand(); }
     const tgUser = tg?.initDataUnsafe?.user || null;
 
     const TASKS = [
-      { id: 'join_channel', title: 'الانضمام إلى قناة المشروع', reward: 0.25 },
-      { id: 'link_wallet_task', title: 'تأكيد ربط محفظة TON الخاصة بك', reward: 0.50 },
-      { id: 'daily_check', title: 'تسجيل الحضور اليومي في التعدين', reward: 0.15 }
+      { id: 't1', title: 'الانضمام إلى القناة', reward: 0.25 },
+      { id: 't2', title: 'ربط محفظة TON الخاصة بك', reward: 0.50 },
+      { id: 't3', title: 'تفعيل التعدين اليومي', reward: 0.15 }
     ];
 
-    let state = {
-      balance: 0,
-      pendingMining: 0,
-      ratePerHour: 0.08,
-      level: 1,
-      completedTasks: [],
-      wallet: null
-    };
-
+    let state = { balance: 0, pendingMining: 0, ratePerHour: 0.08, level: 1, completedTasks: [], wallet: null };
     let tonConnectUI = null;
 
-    function showToast(msg) {
-      const t = document.getElementById('toast');
-      t.textContent = msg;
-      t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2600);
+    function notify(text) {
+      const m = document.getElementById('msg');
+      m.textContent = text;
+      m.classList.add('show');
+      setTimeout(() => m.classList.remove('show'), 2400);
     }
 
-    document.querySelectorAll('.nav-btn').forEach((btn) => {
+    document.querySelectorAll('.nav button').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
-        document.querySelectorAll('.tab-view').forEach((v) => v.classList.remove('active'));
+        document.querySelectorAll('.nav button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
         btn.classList.add('active');
-        document.getElementById(`view-${btn.dataset.tab}`).classList.add('active');
+        document.getElementById(`tab-${btn.dataset.t}`).classList.add('active');
       });
     });
 
-    function shortAddr(addr) {
-      if (!addr || addr.length < 12) return addr || 'غير مربوط';
-      return `${addr.slice(0, 6)}...${addr.slice(-4)}`;
+    function shortAddr(a) {
+      if (!a || a.length < 12) return a || 'غير مربوط';
+      return `${a.slice(0, 6)}...${a.slice(-4)}`;
     }
 
-    async function loadTonBalance(address, chain) {
-      const el = document.getElementById('w-ton-bal');
-      if (!address) {
-        el.textContent = '—';
+    async function fetchBalances(wallet) {
+      if (!wallet?.address) {
+        document.getElementById('w-ton').textContent = '—';
+        document.getElementById('w-jetton').textContent = '—';
         return;
       }
+
       try {
-        const rpc = chain === -3
+        const rpc = wallet.chain === -3
           ? 'https://testnet.toncenter.com/api/v2/getAddressBalance'
           : 'https://toncenter.com/api/v2/getAddressBalance';
-        const r = await fetch(`${rpc}?address=${encodeURIComponent(address)}`);
+        const r = await fetch(`${rpc}?address=${encodeURIComponent(wallet.address)}`);
         const d = await r.json();
         if (d?.ok && d.result !== undefined) {
-          el.textContent = `${(Number(d.result) / 1e9).toFixed(4)} TON`;
+          document.getElementById('w-ton').textContent = `${(Number(d.result) / 1e9).toFixed(4)} TON`;
         }
       } catch {
-        el.textContent = 'غير متاح';
+        document.getElementById('w-ton').textContent = 'غير متاح';
       }
-    }
 
-    async function loadJettonBalance(ownerAddress) {
-      const el = document.getElementById('w-jetton-bal');
-      if (!ownerAddress) {
-        el.textContent = '—';
-        return;
-      }
-      el.textContent = 'جاري جلب الرصيد...';
       try {
-        const r = await fetch(`/api/jetton-balance?owner=${encodeURIComponent(ownerAddress)}`);
+        const r = await fetch(`/api/jetton-balance?owner=${encodeURIComponent(wallet.address)}`);
         const d = await r.json();
-        el.textContent = d?.ok ? `${d.balance} ${d.symbol}` : '0.0000';
+        document.getElementById('w-jetton').textContent = d?.ok ? `${d.balance} ${d.symbol}` : '0.0000';
       } catch {
-        el.textContent = 'غير متاح حالياً';
+        document.getElementById('w-jetton').textContent = 'غير متاح';
       }
     }
 
-    function renderUI() {
-      const displayName = tgUser
-        ? [tgUser.first_name, tgUser.last_name].filter(Boolean).join(' ') || 'عضو'
-        : 'زائر';
+    function render() {
+      document.getElementById('u-name').textContent = tgUser?.first_name || 'عضو';
+      document.getElementById('u-info').textContent = `المستوى ${state.level} • ${state.ratePerHour}/ساعة`;
+      document.getElementById('bal-total').textContent = Number(state.balance || 0).toFixed(4);
+      document.getElementById('bal-pending').textContent = `+${Number(state.pendingMining || 0).toFixed(4)}`;
 
-      document.getElementById('u-name').textContent = displayName;
-      document.getElementById('u-sub').textContent = `المستوى ${state.level} • ${state.ratePerHour}/ساعة`;
-      document.getElementById('total-balance').textContent = Number(state.balance || 0).toFixed(4);
-      document.getElementById('pending-mining').textContent = `+${Number(state.pendingMining || 0).toFixed(4)}`;
+      document.getElementById('u-wallet').textContent = shortAddr(state.wallet?.address);
+      document.getElementById('w-addr').textContent = state.wallet?.address || 'غير مربوط';
+      fetchBalances(state.wallet);
 
-      const pill = document.getElementById('u-wallet-pill');
-      const wAddrEl = document.getElementById('w-addr');
-
-      if (state.wallet?.address) {
-        pill.textContent = shortAddr(state.wallet.address);
-        wAddrEl.textContent = state.wallet.address;
-        loadTonBalance(state.wallet.address, state.wallet.chain);
-        loadJettonBalance(state.wallet.address);
-      } else {
-        pill.textContent = 'غير مربوط';
-        wAddrEl.textContent = 'غير مربوط';
-        document.getElementById('w-ton-bal').textContent = '—';
-        document.getElementById('w-jetton-bal').textContent = '—';
-      }
-
-      const listEl = document.getElementById('tasks-list');
-      listEl.innerHTML = '';
-      TASKS.forEach((task) => {
-        const done = state.completedTasks.includes(task.id);
-        const card = document.createElement('div');
-        card.className = 'task-card';
-        card.innerHTML = `
+      const tasksBox = document.getElementById('tasks-box');
+      tasksBox.innerHTML = '';
+      TASKS.forEach((t) => {
+        const done = state.completedTasks.includes(t.id);
+        const el = document.createElement('div');
+        el.className = 'task';
+        el.innerHTML = `
           <div>
-            <div style="font-weight:700; font-size:0.9rem;">${task.title}</div>
-            <div class="task-reward">+${task.reward.toFixed(2)}</div>
+            <div style="font-weight:700; font-size:0.88rem;">${t.title}</div>
+            <div style="color:var(--gold); font-size:0.8rem; margin-top:2px;">+${t.reward.toFixed(2)}</div>
           </div>
-          <button class="task-btn ${done ? 'done' : ''}" ${done ? 'disabled' : ''}>
-            ${done ? 'مكتملة' : 'إتمام'}
-          </button>
+          <button class="task-btn ${done ? 'done' : ''}" ${done ? 'disabled' : ''}>${done ? 'تم' : 'إتمام'}</button>
         `;
-        if (!done) {
-          card.querySelector('button').addEventListener('click', () => completeTask(task));
-        }
-        listEl.appendChild(card);
+        if (!done) el.querySelector('button').addEventListener('click', () => doTask(t));
+        tasksBox.appendChild(el);
       });
     }
 
     setInterval(() => {
       state.pendingMining = Number((Number(state.pendingMining || 0) + (state.ratePerHour || 0.08) / 3600).toFixed(4));
-      document.getElementById('pending-mining').textContent = `+${state.pendingMining.toFixed(4)}`;
+      document.getElementById('bal-pending').textContent = `+${state.pendingMining.toFixed(4)}`;
     }, 1000);
 
-    async function fetchState() {
+    async function loadState() {
       try {
         const r = await fetch('/api/state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg?.initData || null, telegramUser: tgUser })
+          body: JSON.stringify({ telegramUser: tgUser })
         });
         const d = await r.json();
-        if (d?.user) {
+        if (d?.ok && d.user) {
           state = d.user;
-          renderUI();
+          render();
         }
-      } catch (e) {
-        console.error(e);
-      }
+      } catch {}
     }
 
     document.getElementById('claim-btn').addEventListener('click', async () => {
@@ -456,45 +258,40 @@
         const r = await fetch('/api/mining/claim', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ initData: tg?.initData || null, telegramUser: tgUser })
+          body: JSON.stringify({ telegramUser: tgUser })
         });
         const d = await r.json();
-        if (d?.user) {
+        if (d?.ok && d.user) {
           state = d.user;
-          renderUI();
-          showToast(`تم استلام +${Number(d.claimed || 0).toFixed(4)}`);
+          render();
+          notify(`تم استلام +${Number(d.claimed || 0).toFixed(4)}`);
         }
       } catch {
-        showToast('تعذر الاستلام حالياً');
+        notify('تعذر الاستلام');
       }
     });
 
-    async function completeTask(task) {
+    async function doTask(task) {
       try {
         const r = await fetch('/api/tasks/complete', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            initData: tg?.initData || null,
-            telegramUser: tgUser,
-            taskId: task.id,
-            reward: task.reward
-          })
+          body: JSON.stringify({ telegramUser: tgUser, taskId: task.id, reward: task.reward })
         });
         const d = await r.json();
-        if (r.ok && d?.user) {
+        if (r.ok && d?.ok && d.user) {
           state = d.user;
-          renderUI();
-          showToast(`تمت المهمة وحصلت على +${task.reward.toFixed(2)}`);
+          render();
+          notify(`تمت المهمة +${task.reward.toFixed(2)}`);
         } else {
-          showToast(d?.error || 'تعذر إتمام المهمة');
+          notify(d?.error || 'تعذر الإتمام');
         }
       } catch {
-        showToast('خطأ في الاتصال');
+        notify('خطأ في الاتصال');
       }
     }
 
-    async function initTonConnect() {
+    async function initWallet() {
       let manifestUrl = `${window.location.origin}/tonconnect-manifest.json`;
       let twaReturnUrl = '';
       try {
@@ -508,54 +305,34 @@
 
       tonConnectUI = new TON_CONNECT_UI.TonConnectUI({
         manifestUrl,
-        buttonRootId: 'ton-connect-btn',
+        buttonRootId: 'tc-btn',
         ...(twaReturnUrl ? { actionsConfiguration: { twaReturnUrl } } : {})
       });
 
-      try {
-        const pR = await fetch('/api/ton-proof/payload', { method: 'POST' });
-        const pD = await pR.json();
-        if (pD?.payload) {
-          tonConnectUI.setConnectRequestParameters({
-            state: 'ready',
-            value: { tonProof: pD.payload }
-          });
-        }
-      } catch {}
-
       tonConnectUI.onStatusChange(async (wallet) => {
-        if (!wallet) return;
-        const proofItem = wallet.connectItems?.tonProof;
-        const hasProof = proofItem && !('error' in proofItem) && proofItem.proof;
-
+        if (!wallet?.account?.address) return;
         try {
-          const r = await fetch('/api/ton-proof/verify', {
+          const r = await fetch('/api/wallet/link', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              initData: tg?.initData || null,
-              telegramUser: tgUser,
-              account: wallet.account,
-              tonProof: hasProof ? proofItem.proof : null,
-              allowUnverifiedLink: !hasProof
-            })
+            body: JSON.stringify({ telegramUser: tgUser, account: wallet.account })
           });
           const d = await r.json();
-          if (r.ok && d?.verified && d.user) {
+          if (d?.ok && d.user) {
             state = d.user;
-            renderUI();
-            showToast('تم ربط محفظة العضو بنجاح');
+            render();
+            notify('تم ربط محفظتك');
           }
         } catch {
-          showToast('فشل حفظ ربط المحفظة');
+          notify('تعذر ربط المحفظة');
         }
       });
     }
 
     (async () => {
-      renderUI();
-      await fetchState();
-      await initTonConnect();
+      render();
+      await loadState();
+      await initWallet();
     })();
   </script>
 </body>
