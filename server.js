@@ -431,14 +431,9 @@ const HTML_PAGE = `<!DOCTYPE html>
       <path d="M16 3c2.5 0 5 2.5 5 5" stroke="url(#deboGold)" stroke-width="2.2" stroke-linecap="round" fill="none" />
     </symbol>
 
+    <!-- الأيقونة الوحيدة لربط محفظة تليجرام -->
     <symbol id="ic-tg-wallet" viewBox="0 0 24 24">
       <path d="M21.5 4.5L3.2 11.6c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 10.9-6.9c.5-.3 1-.1.6.2l-8.8 8-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L23 6c.3-1.2-.5-1.8-1.5-1.5z" fill="currentColor" />
-    </symbol>
-
-    <symbol id="ic-wallet" viewBox="0 0 24 24">
-      <rect x="2.5" y="6" width="19" height="13.5" rx="3" fill="none" stroke="currentColor" stroke-width="2" />
-      <path d="M16 12.8h2.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
-      <path d="M6 6V4.5A2 2 0 0 1 8 2.5h8a2 2 0 0 1 2 2V6" fill="none" stroke="currentColor" stroke-width="2" />
     </symbol>
 
     <symbol id="ic-tasks" viewBox="0 0 24 24">
@@ -634,7 +629,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       <span>التعدين</span>
     </button>
     <button class="b-item" data-p="wallet" type="button">
-      <svg width="21" height="21"><use href="#ic-wallet"></use></svg>
+      <svg width="21" height="21"><use href="#ic-tg-wallet"></use></svg>
       <span>المحفظة</span>
     </button>
     <button class="b-item" data-p="tasks" type="button">
