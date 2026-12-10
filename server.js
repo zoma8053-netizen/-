@@ -88,7 +88,6 @@ const HTML_PAGE = `<!DOCTYPE html>
 
     .wrap { max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
 
-    /* بطاقة VIP السوداء بلمعة ذهبية */
     .vip-card {
       position: relative;
       overflow: hidden;
@@ -155,7 +154,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       font-size: 0.78rem;
     }
 
-    /* شبكة Bento للمعلومات السريعة */
     .bento {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -173,7 +171,6 @@ const HTML_PAGE = `<!DOCTYPE html>
     .bento-lbl { font-size: 0.74rem; color: var(--muted); margin-bottom: 5px; }
     .bento-val { font-size: 1.05rem; font-weight: 800; color: var(--gold-light); direction: ltr; text-align: right; font-variant-numeric: tabular-nums; }
 
-    /* شريط التعدين الأفقي المتوهج */
     .stream-box {
       background: var(--obsidian);
       border: 1px solid var(--line);
@@ -229,7 +226,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       cursor: pointer;
     }
 
-    /* تبويبات علوية مدمجة */
     .pills {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -329,7 +325,6 @@ const HTML_PAGE = `<!DOCTYPE html>
   <div id="toast" class="toast"></div>
 
   <div class="wrap">
-    <!-- بطاقة DEBO VIP -->
     <div class="vip-card">
       <div class="card-top">
         <div class="brand-tag">
@@ -348,7 +343,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- شبكة الإحصائيات السريعة -->
     <div class="bento">
       <div class="bento-box">
         <div class="bento-lbl">قيد التعدين الآن</div>
@@ -360,7 +354,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- شريط الدورة وأزرار التحكم -->
     <div class="stream-box">
       <div class="stream-head">
         <span style="color:var(--muted);">دورة التعدين التلقائية</span>
@@ -373,13 +366,11 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- التبديل بين المحفظة والمهام -->
     <div class="pills">
       <button class="pill active" data-tab="wallet" type="button">محفظة تليجرام (TON)</button>
       <button class="pill" data-tab="tasks" type="button">المهام والمكافآت</button>
     </div>
 
-    <!-- قسم المحفظة -->
     <div id="sec-wallet" class="section active">
       <div class="panel">
         <button id="tg-connect-btn" class="btn-primary" type="button">ربط محفظة تليجرام الحقيقية</button>
@@ -400,7 +391,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- قسم المهام -->
     <div id="sec-tasks" class="section">
       <div id="tasks-box" class="panel"></div>
     </div>
@@ -552,30 +542,36 @@ const HTML_PAGE = `<!DOCTYPE html>
         manifestUrl,
         buttonRootId: 'tc-btn',
         uiPreferences: { theme: TON_CONNECT_UI.THEME.DARK },
-        walletsListConfiguration: {
-          includeWallets: [{
-            appName: 'telegram-wallet',
-            name: 'Wallet',
-            imageUrl: 'https://wallet.tg/images/logo-288.png',
-            aboutUrl: 'https://wallet.tg/',
-            universalLink: 'https://t.me/wallet?attach=wallet',
-            bridgeUrl: 'https://bridge.tonapi.io/bridge',
-            platforms: ['ios', 'android', 'macos', 'windows', 'linux']
-          }]
-        },
-        actionsConfiguration: { twaReturnUrl: '${TWA_RETURN_URL}' }
+        actionsConfiguration: {
+          twaReturnUrl: '${TWA_RETURN_URL}',
+          returnStrategy: 'back'
+        }
       });
 
-      document.getElementById('tg-connect-btn').addEventListener('click', () => {
-        tonUI.openSingleWalletModal({ jsBridgeKey: 'telegramWallet' }).catch(() => tonUI.openModal());
+      document.getElementById('tg-connect-btn').addEventListener('click', async () => {
+        if (!tonUI) return notify('جاري تجهيز المحفظة...');
+        try {
+          await tonUI.openModal();
+        } catch {
+          notify('تعذر فتح نافذة المحفظة');
+        }
       });
 
       tonUI.onStatusChange(async (wallet) => {
-        if (!wallet?.account?.address) { state.wallet = null; render(true); return; }
+        if (!wallet?.account?.address) {
+          state.wallet = null;
+          render(true);
+          return;
+        }
         const friendlyAddress = TON_CONNECT_UI.toUserFriendlyAddress
           ? TON_CONNECT_UI.toUserFriendlyAddress(wallet.account.address, wallet.account.chain === -3)
           : wallet.account.address;
-        const w = { address: wallet.account.address, friendlyAddress, chain: wallet.account.chain };
+        const w = {
+          address: wallet.account.address,
+          friendlyAddress,
+          chain: wallet.account.chain,
+          appName: wallet.device?.appName || 'Wallet'
+        };
         state.wallet = w;
         render(true);
         await fetch('/api/wallet/link', {
@@ -583,7 +579,7 @@ const HTML_PAGE = `<!DOCTYPE html>
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ telegramUser: tgUser, account: w })
         });
-        notify('تم ربط محفظة تليجرام');
+        notify('تم ربط المحفظة بنجاح');
       });
     }
 
