@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DBO Miner — تعدين تلقائي وربط محفظة تليجرام</title>
+  <title>DBO Miner — ربط محفظة تليجرام بالتعدين</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
@@ -380,24 +380,11 @@
       box-shadow: 0 8px 20px rgba(212, 155, 39, 0.32);
     }
 
-    .btn-reject-full {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 14px;
-      border: 1px solid rgba(247, 201, 72, 0.26);
-      background: rgba(14, 16, 24, 0.94);
-      color: var(--text-muted);
-      font-size: 13px;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 8px;
-    }
-
     .wallet-hero-icon {
-      width: 64px;
-      height: 64px;
-      margin: 4px auto 12px;
-      border-radius: 20px;
+      width: 68px;
+      height: 68px;
+      margin: 6px auto 14px;
+      border-radius: 22px;
       display: grid;
       place-items: center;
       background: linear-gradient(145deg, var(--gold-1), var(--gold-2) 50%, var(--gold-3));
@@ -405,27 +392,16 @@
       box-shadow: 0 10px 24px rgba(212, 155, 39, 0.38);
     }
 
-    .confirm-box {
-      margin-top: 12px;
-      padding: 14px 12px;
-      border-radius: 15px;
-      background: rgba(8, 10, 15, 0.92);
-      border: 1px solid rgba(247, 201, 72, 0.35);
-      text-align: center;
-    }
-
-    .confirm-title {
-      font-size: 13.5px;
-      font-weight: 800;
-      color: var(--gold-1);
-      margin-bottom: 6px;
-    }
-
-    .confirm-desc {
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.65;
+    .member-bind-badge {
+      display: inline-block;
       margin-bottom: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(247, 201, 72, 0.12);
+      border: 1px solid rgba(247, 201, 72, 0.3);
+      color: var(--gold-1);
+      font-size: 11.5px;
+      font-weight: 700;
     }
 
     .wallet-status-box {
@@ -519,9 +495,9 @@
         </div>
       </div>
 
-      <div class="wallet-chip" id="walletChip" onclick="openWalletForUserConfirm()">
+      <div class="wallet-chip" id="walletChip" onclick="goToTelegramWalletMiningPage()">
         <span class="dot-live"></span>
-        <span id="walletShort">ربط تليجرام</span>
+        <span id="walletShort">ربط محفظة تليجرام</span>
       </div>
     </div>
 
@@ -608,7 +584,7 @@
               </svg>
             </div>
             <div>
-              <div class="task-title">ربط المحفظة بتليجرام</div>
+              <div class="task-title">ربط محفظة تليجرام بالتعدين</div>
               <div class="task-reward">+150 DBO</div>
             </div>
           </div>
@@ -671,7 +647,7 @@
       </div>
     </section>
 
-    <!-- المحفظة: تأكيد الربط بواسطة العضو (اتصل / رفض) بدون ربط تلقائي -->
+    <!-- المحفظة: أيقونة وتوجيه لصفحة ربط محفظة تليجرام بالتعدين -->
     <section id="tab-wallet" class="tab-view">
       <div class="section-head">
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
@@ -679,35 +655,29 @@
           <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
           <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
         </svg>
-        <span>ربط محفظة تليجرام</span>
+        <span>ربط محفظة تليجرام بالتعدين</span>
       </div>
 
       <div class="gold-card" style="text-align:center;">
         <div class="wallet-hero-icon" aria-hidden="true">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
-            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
-            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+          <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
           </svg>
         </div>
 
-        <div class="confirm-box" id="userConfirmBox">
-          <div class="confirm-title">تأكيد ربط محفظة تليجرام</div>
-          <div class="confirm-desc">
-            يريد <strong>DBO Miner</strong> الاتصال بمحفظة تليجرام الخاصة بحسابك. لن يتم تحويل أي أموال دون إذنك، ويجب أن تؤكد العملية بنفسك.
-          </div>
+        <div class="member-bind-badge" id="activeMemberBindLabel">العضو الفعلي: —</div>
 
-          <button type="button" id="confirmConnectBtn" class="btn-gold-full" onclick="userConfirmConnect()">
-            <span>اتصل</span>
-          </button>
-
-          <button type="button" id="rejectConnectBtn" class="btn-reject-full" onclick="userRejectConnect()">
-            <span>رفض</span>
-          </button>
-        </div>
+        <button type="button" id="tgWalletMiningBtn" class="btn-gold-full" onclick="goToTelegramWalletMiningPage()">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+          <span id="tgWalletMiningBtnLabel">ربط محفظة تليجرام بالتعدين</span>
+        </button>
 
         <div class="wallet-status-box">
-          <span style="color:var(--text-muted);">حالة الربط:</span>
+          <span style="color:var(--text-muted);">حالة ربط هذا العضو:</span>
           <strong id="walletStateLabel" style="color:var(--gold-1);">غير مربوطة</strong>
         </div>
       </div>
@@ -750,7 +720,7 @@
       <span>الإحالات</span>
     </button>
 
-    <button class="nav-btn" id="nav-wallet" onclick="openWalletForUserConfirm()">
+    <button class="nav-btn" id="nav-wallet" onclick="switchTab('wallet')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
         <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
@@ -761,7 +731,7 @@
   </nav>
 
   <script>
-    const STORAGE_KEY = "debo_tg_manual_confirm_v12";
+    const STORAGE_PREFIX = "debo_member_record_v14_";
     const AUTO_MINE_MS = 10000;
     const AUTO_MINE_REWARD = 10;
 
@@ -787,6 +757,24 @@
       return { tgId: null, displayName: null };
     }
 
+    function getMemberStorageKey(memberId) {
+      return `${STORAGE_PREFIX}${memberId}`;
+    }
+
+    function resolveActiveMemberId() {
+      const tg = getTelegramUser();
+      if (tg.tgId) {
+        return `TG_${tg.tgId}`;
+      }
+      const existingGuest = sessionStorage.getItem("debo_guest_member_id");
+      if (existingGuest && existingGuest.trim().length >= 5) {
+        return existingGuest.trim();
+      }
+      const generated = `MBR_${Date.now().toString(36).toUpperCase()}`;
+      sessionStorage.setItem("debo_guest_member_id", generated);
+      return generated;
+    }
+
     function switchTab(name) {
       document.querySelectorAll(".tab-view").forEach(el => el.classList.remove("active"));
       document.querySelectorAll(".nav-btn").forEach(el => el.classList.remove("active"));
@@ -794,30 +782,61 @@
       document.getElementById(`nav-${name}`).classList.add("active");
     }
 
-    // يفتح تبويب المحفظة فقط وينتظر تأكيد العضو بنفسه (لا يربط تلقائياً)
-    function openWalletForUserConfirm() {
-      switchTab("wallet");
-      setStatus("يرجى الضغط على (اتصل) لتأكيد ربط محفظة تليجرام بنفسك");
+    function goToTelegramWalletMiningPage() {
+      const check = verifyAndLoadMember();
+      if (!check.ok) {
+        applyAuthFailure(check.reason);
+        return;
+      }
+
+      check.state.walletLinked = true;
+      check.state.boundToMemberId = check.state.memberId;
+      check.state.miningLinked = true;
+      check.state.linkedAt = Date.now();
+      saveState(check.state);
+      verifiedMember = check.state;
+      renderAll(check.state);
+
+      if (tgApp && tgApp.initData && typeof tgApp.sendData === "function") {
+        try {
+          tgApp.sendData(JSON.stringify({
+            action: "link_telegram_wallet_mining",
+            memberId: check.state.memberId,
+            tgId: check.state.tgId,
+            boundToMemberId: check.state.memberId,
+            walletLinked: true,
+            miningLinked: true
+          }));
+        } catch {}
+      }
+
+      const targetUrl = new URL(location.href);
+      targetUrl.searchParams.set("page", "telegram-wallet-mining");
+      targetUrl.searchParams.set("member", check.state.memberId);
+      history.replaceState({}, "", targetUrl.toString());
+      switchTab("mining");
+      setStatus(`تم توجيهك لصفحة ربط محفظة تليجرام بالتعدين وربط حساب ${check.state.memberId} بنجاح`);
     }
 
     function saveState(st) {
+      const key = getMemberStorageKey(st.memberId);
       const serialized = JSON.stringify(st);
-      localStorage.setItem(STORAGE_KEY, serialized);
+      localStorage.setItem(key, serialized);
       if (tgApp && tgApp.CloudStorage && typeof tgApp.CloudStorage.setItem === "function") {
         try {
-          tgApp.CloudStorage.setItem(STORAGE_KEY, serialized);
+          tgApp.CloudStorage.setItem(key, serialized);
         } catch {}
       }
     }
 
-    function createDefaultState() {
-      const tg = getTelegramUser();
-      const memberId = tg.tgId ? `TG_${tg.tgId}` : `MBR_${Date.now().toString(36).toUpperCase()}`;
+    function createDefaultState(memberId, tg) {
       return {
         memberId,
         tgId: tg.tgId,
         displayName: tg.displayName || memberId,
+        boundToMemberId: null,
         walletLinked: false,
+        miningLinked: false,
         balance: 0,
         referrals: 0,
         claimedTasks: {},
@@ -827,17 +846,24 @@
 
     function verifyAndLoadMember() {
       const tg = getTelegramUser();
+      const memberId = resolveActiveMemberId();
+      const key = getMemberStorageKey(memberId);
+
       let raw = null;
       try {
-        raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        raw = JSON.parse(localStorage.getItem(key) || "null");
       } catch {
         raw = null;
       }
 
       if (!raw || typeof raw !== "object") {
-        const fresh = createDefaultState();
+        const fresh = createDefaultState(memberId, tg);
         saveState(fresh);
         return { ok: true, state: fresh };
+      }
+
+      if (raw.memberId !== memberId) {
+        return { ok: false, reason: "معرف سجل العضو لا يطابق العضو الفعلي الحالي" };
       }
 
       const validId = typeof raw.memberId === "string" && raw.memberId.trim().length >= 5;
@@ -847,16 +873,15 @@
         return { ok: false, reason: "بيانات العضو غير سليمة أو تالفة" };
       }
 
-      if (tg.tgId) {
-        if (raw.tgId && raw.tgId !== tg.tgId) {
-          return { ok: false, reason: "تعارض في معرف حساب تليجرام عند الدخول" };
-        }
-        raw.tgId = tg.tgId;
-        raw.memberId = `TG_${tg.tgId}`;
-        raw.displayName = tg.displayName || raw.memberId;
+      if (tg.tgId && raw.tgId && raw.tgId !== tg.tgId) {
+        return { ok: false, reason: "تعارض في معرف حساب تليجرام للعضو الفعلي" };
       }
 
-      raw.walletLinked = Boolean(raw.walletLinked);
+      raw.tgId = tg.tgId || raw.tgId || null;
+      raw.displayName = tg.displayName || raw.displayName || raw.memberId;
+      raw.walletLinked = Boolean(raw.walletLinked) && raw.boundToMemberId === raw.memberId;
+      raw.boundToMemberId = raw.walletLinked ? raw.memberId : null;
+      raw.miningLinked = Boolean(raw.miningLinked);
       raw.referrals = Number(raw.referrals || 0);
       raw.claimedTasks = raw.claimedTasks && typeof raw.claimedTasks === "object" ? raw.claimedTasks : {};
       raw.lastLogin = Date.now();
@@ -864,55 +889,15 @@
       return { ok: true, state: raw };
     }
 
-    // يتم التنفيذ فقط عندما يضغط العضو على زر "اتصل"
-    function userConfirmConnect() {
-      const check = verifyAndLoadMember();
-      if (!check.ok) {
-        applyAuthFailure(check.reason);
-        return;
-      }
-
-      check.state.walletLinked = true;
-      check.state.confirmedAt = Date.now();
-      saveState(check.state);
-      verifiedMember = check.state;
-      renderAll(check.state);
-      setStatus("تم تأكيد ربط محفظة تليجرام بواسطة العضو بنجاح");
-
-      if (tgApp && tgApp.initData && typeof tgApp.sendData === "function") {
-        try {
-          tgApp.sendData(JSON.stringify({
-            action: "user_confirmed_wallet",
-            memberId: check.state.memberId,
-            tgId: check.state.tgId,
-            walletLinked: true
-          }));
-        } catch {}
-      }
-    }
-
-    // يتم التنفيذ عندما يضغط العضو على زر "رفض"
-    function userRejectConnect() {
-      const check = verifyAndLoadMember();
-      if (!check.ok) {
-        applyAuthFailure(check.reason);
-        return;
-      }
-
-      check.state.walletLinked = false;
-      saveState(check.state);
-      verifiedMember = check.state;
-      renderAll(check.state);
-      setStatus("تم رفض ربط محفظة تليجرام بواسطة العضو");
-    }
-
     function renderAll(st) {
       const label = st.displayName || st.memberId;
       document.getElementById("memberInfo").innerText = label;
       document.getElementById("avatarCode").innerText = label.replace(/[^A-Za-z0-9\u0600-\u06FF]/g, "").slice(0, 2).toUpperCase() || "DB";
       document.getElementById("bal").innerText = st.balance;
-      document.getElementById("walletShort").innerText = st.walletLinked ? "مربوطة ✓" : "ربط تليجرام";
-      document.getElementById("walletStateLabel").innerText = st.walletLinked ? "مؤكدة ومربوطة ✓" : "غير مربوطة";
+      document.getElementById("walletShort").innerText = st.walletLinked ? "مربوط بالتعدين ✓" : "ربط محفظة تليجرام";
+      document.getElementById("activeMemberBindLabel").innerText = `العضو الفعلي: ${st.displayName} (${st.memberId})`;
+      document.getElementById("walletStateLabel").innerText = st.walletLinked ? `مربوطة بالتعدين (${st.memberId}) ✓` : "غير مربوطة";
+      document.getElementById("tgWalletMiningBtnLabel").innerText = st.walletLinked ? "مربوطة بتليجرام والتعدين ✓" : "ربط محفظة تليجرام بالتعدين";
       document.getElementById("refCount").innerText = st.referrals || 0;
       document.getElementById("refLinkText").innerText = `${location.origin}${location.pathname}?ref=${encodeURIComponent(st.memberId)}`;
 
@@ -949,9 +934,9 @@
         applyAuthFailure(check.reason);
         return;
       }
-      if (!check.state.walletLinked) {
-        setStatus("يجب تأكيد ربط المحفظة بالضغط على (اتصل) أولاً");
-        openWalletForUserConfirm();
+      if (!check.state.walletLinked || check.state.boundToMemberId !== check.state.memberId) {
+        setStatus("اربط محفظة تليجرام بالتعدين أولاً لاستلام المكافأة");
+        switchTab("wallet");
         return;
       }
       claimTask("wallet", 150);
@@ -1009,10 +994,10 @@
       const tag = document.getElementById("authTag");
       tag.className = "auth-tag";
       tag.innerText = "متحقق";
-      document.getElementById("authSub").innerText = check.state.walletLinked ? "محفظة مؤكدة ✓" : "بيانات العضو سليمة • تعدين تلقائي";
+      document.getElementById("authSub").innerText = check.state.walletLinked ? "محفظة تليجرام مربوطة بالتعدين ✓" : "بيانات العضو سليمة • تعدين تلقائي";
       document.getElementById("minerCycleText").innerText = "يعمل تلقائياً";
       renderAll(check.state);
-      setStatus(`تم التحقق من بيانات العضو — التعدين التلقائي يعمل (+${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ)`);
+      setStatus(`تم التحقق من العضو (${check.state.memberId}) — التعدين التلقائي يعمل (+${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ)`);
       startAutoMining();
     }
 
@@ -1028,11 +1013,14 @@
       setStatus(reason);
     }
 
+    const activeId = resolveActiveMemberId();
+    const activeKey = getMemberStorageKey(activeId);
+
     if (tgApp && tgApp.CloudStorage && typeof tgApp.CloudStorage.getItem === "function") {
       try {
-        tgApp.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
-          if (!err && val && !localStorage.getItem(STORAGE_KEY)) {
-            localStorage.setItem(STORAGE_KEY, val);
+        tgApp.CloudStorage.getItem(activeKey, (err, val) => {
+          if (!err && val && !localStorage.getItem(activeKey)) {
+            localStorage.setItem(activeKey, val);
           }
           applyAuthSuccess();
         });
