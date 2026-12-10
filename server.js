@@ -570,7 +570,11 @@ const HTML_PAGE = `<!DOCTYPE html>
         try {
           await tonUI.openModal();
         } catch {
-          notify('تعذر فتح نافذة المحفظة');
+          if (tg?.openLink) {
+            tg.openLink('https://t.me/wallet?attach=wallet');
+          } else {
+            window.open('https://t.me/wallet?attach=wallet', '_blank');
+          }
         }
       });
 
