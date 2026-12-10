@@ -373,8 +373,9 @@ const HTML_PAGE = `<!DOCTYPE html>
 
     <div id="sec-wallet" class="section active">
       <div class="panel">
-        <button id="tg-connect-btn" class="btn-primary" type="button">ربط محفظة تليجرام الحقيقية</button>
+        <button id="tg-connect-btn" class="btn-primary" type="button">فتح قائمة محافظ TON</button>
         <div id="tc-btn" style="display:flex; justify-content:center; min-height:42px;"></div>
+        <button id="reset-session-btn" class="btn-secondary" type="button">إعادة ضبط جلسة الربط</button>
 
         <div class="info-line">
           <span style="color:var(--muted);">العنوان</span>
@@ -420,7 +421,8 @@ const HTML_PAGE = `<!DOCTYPE html>
       const t = document.getElementById('toast');
       t.textContent = msg;
       t.classList.add('show');
-      setTimeout(() => t.classList.remove('show'), 2500);
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => t.classList.remove('show'), 2600);
     }
 
     document.querySelectorAll('.pill').forEach((btn) => {
@@ -511,7 +513,7 @@ const HTML_PAGE = `<!DOCTYPE html>
     });
 
     document.getElementById('upgrade-btn').addEventListener('click', async () => {
-      if (!tonUI || !(state.wallet?.address)) return notify('اربط محفظة تليجرام أولاً');
+      if (!tonUI || !(state.wallet?.address)) return notify('اربط المحفظة أولاً');
       try {
         const tx = await tonUI.sendTransaction({
           validUntil: Math.floor(Date.now() / 1000) + 300,
@@ -526,6 +528,17 @@ const HTML_PAGE = `<!DOCTYPE html>
       } catch { notify('تم إلغاء المعاملة'); }
     });
 
+    async function verifyManifestBeforeOpen(manifestUrl) {
+      try {
+        const res = await fetch(manifestUrl, { cache: 'no-store' });
+        if (!res.ok) return false;
+        const json = await res.json();
+        return Boolean(json?.url && json?.name && json?.iconUrl);
+      } catch {
+        return false;
+      }
+    }
+
     async function start() {
       render(false);
       try {
@@ -538,13 +551,17 @@ const HTML_PAGE = `<!DOCTYPE html>
       } catch {}
 
       const manifestUrl = window.location.origin + '/tonconnect-manifest.json';
+      const manifestOk = await verifyManifestBeforeOpen(manifestUrl);
+      if (!manifestOk) {
+        notify('تحقق من رابط المانيفست والأيقونة');
+      }
+
       tonUI = new TON_CONNECT_UI.TonConnectUI({
         manifestUrl,
         buttonRootId: 'tc-btn',
         uiPreferences: { theme: TON_CONNECT_UI.THEME.DARK },
         actionsConfiguration: {
-          twaReturnUrl: '${TWA_RETURN_URL}',
-          returnStrategy: 'back'
+          twaReturnUrl: '${TWA_RETURN_URL}'
         }
       });
 
@@ -555,6 +572,20 @@ const HTML_PAGE = `<!DOCTYPE html>
         } catch {
           notify('تعذر فتح نافذة المحفظة');
         }
+      });
+
+      document.getElementById('reset-session-btn').addEventListener('click', async () => {
+        try {
+          if (tonUI?.connected) await tonUI.disconnect();
+        } catch {}
+        try {
+          Object.keys(localStorage).forEach((k) => {
+            if (k.toLowerCase().includes('ton-connect')) localStorage.removeItem(k);
+          });
+        } catch {}
+        state.wallet = null;
+        render(true);
+        notify('تمت إعادة ضبط جلسة الربط');
       });
 
       tonUI.onStatusChange(async (wallet) => {
