@@ -3,168 +3,678 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>البرنامج المصغر</title>
+  <title>التعدين التلقائي والمهام والمحفظة</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
-      --bg1: #1a103c;
-      --bg2: #0c0a1d;
-      --card: rgba(255, 255, 255, 0.06);
-      --border: rgba(255, 255, 255, 0.12);
-      --text: #ffffff;
-      --muted: #b8b3d1;
-      --gold: #f5b942;
-      --accent: #38bdf8;
+      --bg-black: #050507;
+      --bg-gloss: radial-gradient(circle at 50% -10%, rgba(212, 175, 55, 0.16), rgba(14, 14, 18, 0.92) 42%, #050507 82%);
+      --surface: linear-gradient(145deg, rgba(28, 28, 34, 0.92), rgba(11, 11, 14, 0.96));
+      --surface-elev: linear-gradient(160deg, rgba(38, 35, 26, 0.65), rgba(13, 13, 16, 0.95));
+      --gold-1: #fff0b3;
+      --gold-2: #e5b84b;
+      --gold-3: #b8841c;
+      --gold-4: #785109;
+      --text: #f9f6ee;
+      --muted: #a69f8c;
+      --border: rgba(229, 184, 75, 0.22);
+      --border-strong: rgba(229, 184, 75, 0.45);
+      --ok: #34d399;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, sans-serif; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
       min-height: 100vh;
-      background: radial-gradient(circle at top, var(--bg1), var(--bg2) 70%);
+      background-color: var(--bg-black);
+      background-image: var(--bg-gloss);
       color: var(--text);
-      padding-bottom: 80px;
+      padding-bottom: 88px;
+      overflow-x: hidden;
     }
 
-    .wrap { max-width: 460px; margin: 0 auto; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-
-    .top {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 10px 14px;
+    .gold-text {
+      background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 45%, var(--gold-3) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
     }
 
-    .pill { background: rgba(255,255,255,0.08); padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; direction: ltr; }
-
-    .box {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 16px;
-      display: flex; flex-direction: column; gap: 12px;
+    .app {
+      max-width: 460px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
     }
 
-    .bal { font-size: 1.9rem; font-weight: 800; color: var(--gold); text-align: center; direction: ltr; }
+    /* شريط المستخدم العلوي */
+    .top-bar {
+      position: relative;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 11px 14px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 240, 179, 0.14);
+    }
+
+    .user-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar-ring {
+      width: 40px;
+      height: 40px;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(229, 184, 75, 0.22), rgba(15, 15, 18, 0.95));
+      border: 1px solid var(--border-strong);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 18px rgba(229, 184, 75, 0.16);
+    }
+
+    .u-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .u-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .wallet-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(229, 184, 75, 0.1);
+      border: 1px solid var(--border);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--gold-1);
+      direction: ltr;
+    }
+
+    /* بطاقة الرصيد ومؤشر العداد التلقائي */
+    .mining-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 24px;
+      padding: 20px 18px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 240, 179, 0.2);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .mining-card::before {
+      content: "";
+      position: absolute;
+      top: -60%;
+      left: -30%;
+      width: 160%;
+      height: 120%;
+      background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 179, 0.06) 50%, transparent 65%);
+      pointer-events: none;
+    }
+
+    .bal-label {
+      font-size: 0.82rem;
+      color: var(--muted);
+      letter-spacing: 0.3px;
+    }
+
+    .bal-value {
+      font-size: 2.15rem;
+      font-weight: 900;
+      direction: ltr;
+      line-height: 1.1;
+      text-shadow: 0 4px 22px rgba(229, 184, 75, 0.25);
+    }
+
+    /* مؤشر العداد الدائري والرقمي */
+    .meter-wrap {
+      position: relative;
+      width: 164px;
+      height: 164px;
+      display: grid;
+      place-items: center;
+      margin: 2px 0;
+    }
+
+    .meter-svg {
+      width: 164px;
+      height: 164px;
+      transform: rotate(-90deg);
+      filter: drop-shadow(0 0 14px rgba(229, 184, 75, 0.24));
+    }
+
+    .meter-track {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.08);
+      stroke-width: 9;
+    }
+
+    .meter-progress {
+      fill: none;
+      stroke: url(#goldGrad);
+      stroke-width: 9;
+      stroke-linecap: round;
+      stroke-dasharray: 427.25;
+      stroke-dashoffset: 427.25;
+      transition: stroke-dashoffset 0.25s linear;
+    }
+
+    .meter-center {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .live-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--gold-2);
+      background: rgba(229, 184, 75, 0.12);
+      border: 1px solid var(--border);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .pulse-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--gold-2);
+      box-shadow: 0 0 8px var(--gold-2);
+      animation: pulse 1.4s infinite ease-in-out;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(0.9); opacity: 0.6; }
+      50% { transform: scale(1.25); opacity: 1; }
+    }
+
+    .pending-amount {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: var(--gold-1);
+      direction: ltr;
+    }
+
+    .cycle-timer {
+      font-size: 0.72rem;
+      color: var(--muted);
+      direction: ltr;
+    }
+
+    /* شريط تقدم الدورة السفلي */
+    .bar-meter {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold-3), var(--gold-2), var(--gold-1));
+      box-shadow: 0 0 12px rgba(229, 184, 75, 0.45);
+      transition: width 0.25s linear;
+    }
 
     .btn-gold {
-      width: 100%; padding: 12px; border: none; border-radius: 12px;
-      background: linear-gradient(90deg, #d99b26, #f5c451); color: #191103;
-      font-weight: 800; font-size: 0.95rem; cursor: pointer;
+      width: 100%;
+      padding: 13px 16px;
+      border: 1px solid rgba(255, 240, 179, 0.45);
+      border-radius: 15px;
+      background: linear-gradient(135deg, #f3cb63 0%, #d69e2e 55%, #a87414 100%);
+      color: #090805;
+      font-weight: 900;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 10px 26px rgba(214, 158, 46, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.55);
+      transition: transform 0.14s ease, filter 0.14s ease;
     }
 
-    .task {
-      background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px;
-      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    .btn-gold:active {
+      transform: scale(0.985);
+      filter: brightness(0.96);
+    }
+
+    /* المهام والمحفظة */
+    .section-hdr {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--gold-1);
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 16px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 240, 179, 0.12);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .task-item {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .task-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .task-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(229, 184, 75, 0.1);
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .task-title {
+      font-weight: 700;
+      font-size: 0.88rem;
+    }
+
+    .task-reward {
+      color: var(--gold-2);
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-top: 3px;
+      direction: ltr;
+      text-align: right;
     }
 
     .task-btn {
-      padding: 8px 12px; border: none; border-radius: 10px; background: var(--accent);
-      color: #05121d; font-weight: 700; cursor: pointer;
+      padding: 8px 14px;
+      border-radius: 11px;
+      border: 1px solid rgba(255, 240, 179, 0.35);
+      background: linear-gradient(135deg, var(--gold-2), var(--gold-3));
+      color: #090805;
+      font-weight: 800;
+      font-size: 0.82rem;
+      cursor: pointer;
     }
 
-    .task-btn.done { background: rgba(34,197,94,0.2); color: #86efac; cursor: default; }
-
-    .ltr { direction: ltr; text-align: left; word-break: break-all; font-size: 0.84rem; color: var(--muted); }
-
-    .view { display: none; flex-direction: column; gap: 12px; }
-    .view.active { display: flex; }
-
-    .nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      background: #110d26; border-top: 1px solid var(--border);
-      display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px;
+    .task-btn.done {
+      background: rgba(52, 211, 153, 0.14);
+      border-color: rgba(52, 211, 153, 0.35);
+      color: var(--ok);
+      cursor: default;
     }
 
-    .nav button {
-      background: none; border: none; color: var(--muted);
-      display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.78rem; cursor: pointer;
+    .stat-row {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(229, 184, 75, 0.14);
+      border-radius: 13px;
+      padding: 11px 12px;
     }
 
-    .nav button.active { color: var(--gold); font-weight: 700; }
-
-    .msg {
-      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
-      background: #1e293b; border: 1px solid rgba(255,255,255,0.2);
-      padding: 9px 14px; border-radius: 10px; font-size: 0.84rem; display: none; z-index: 50;
+    .stat-lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-bottom: 4px;
     }
 
-    .msg.show { display: block; }
+    .stat-val {
+      font-size: 0.84rem;
+      color: var(--gold-1);
+      direction: ltr;
+      text-align: left;
+      word-break: break-all;
+      font-weight: 600;
+    }
+
+    .view {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .view.active {
+      display: flex;
+    }
+
+    /* شريط التنقل السفلي */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: linear-gradient(180deg, rgba(16, 16, 20, 0.96), #060608);
+      backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 6px 10px;
+      z-index: 30;
+      box-shadow: 0 -10px 28px rgba(0, 0, 0, 0.85);
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: none;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 4px;
+      cursor: pointer;
+      transition: color 0.15s ease;
+    }
+
+    .nav-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke: currentColor;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .nav-btn.active {
+      color: var(--gold-2);
+    }
+
+    .nav-btn.active svg {
+      transform: translateY(-1px);
+      filter: drop-shadow(0 0 8px rgba(229, 184, 75, 0.45));
+    }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(145deg, #242014, #0d0d10);
+      border: 1px solid var(--border-strong);
+      color: var(--gold-1);
+      padding: 10px 16px;
+      border-radius: 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.85);
+      display: none;
+      z-index: 60;
+    }
+
+    .toast.show {
+      display: block;
+    }
   </style>
 </head>
 <body>
-  <div id="msg" class="msg"></div>
+  <!-- تعريف تدرج ذهبي موحد لأيقونات SVG -->
+  <svg width="0" height="0" style="position:absolute">
+    <defs>
+      <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#fff0b3" />
+        <stop offset="50%" stop-color="#e5b84b" />
+        <stop offset="100%" stop-color="#b8841c" />
+      </linearGradient>
+    </defs>
+  </svg>
 
-  <div class="wrap">
-    <div class="top">
-      <div>
-        <div id="u-name" style="font-weight:700; font-size:0.92rem;">عضو</div>
-        <div id="u-info" style="font-size:0.75rem; color:var(--muted);">المستوى 1</div>
-      </div>
-      <div id="u-wallet" class="pill">غير مربوط</div>
-    </div>
+  <div id="toast" class="toast"></div>
 
-    <section id="tab-mining" class="view active">
-      <div class="box">
-        <div style="text-align:center; font-size:0.84rem; color:var(--muted);">الرصيد الكلي</div>
-        <div id="bal-total" class="bal">0.0000</div>
-        <div style="text-align:center; font-size:0.82rem; color:var(--muted);">
-          التعدين التلقائي: <span id="bal-pending" style="color:#fde68a; font-weight:700;">+0.0000</span>
+  <div class="app">
+    <!-- الشريط العلوي -->
+    <header class="top-bar">
+      <div class="user-meta">
+        <div class="avatar-ring">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#goldGrad)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.6 5.4L20 10l-4.5 4.2L16.6 20 12 17.3 7.4 20l1.1-5.8L4 10l5.4-2.6L12 2z" />
+          </svg>
         </div>
-        <button id="claim-btn" class="btn-gold" type="button">استلام التعدين</button>
+        <div>
+          <div id="u-name" class="u-name gold-text">عضو</div>
+          <div id="u-sub" class="u-sub">المستوى 1 • 0.08/ساعة</div>
+        </div>
+      </div>
+
+      <div class="wallet-chip">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="14" rx="3" />
+          <path d="M16 13h2" />
+          <path d="M6 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+        </svg>
+        <span id="u-wallet-pill">غير مربوط</span>
+      </div>
+    </header>
+
+    <!-- تبويب التعدين التلقائي -->
+    <section id="tab-mining" class="view active">
+      <div class="mining-card">
+        <div class="bal-label">الرصيد الكلي</div>
+        <div id="bal-total" class="bal-value gold-text">0.0000</div>
+
+        <!-- مؤشر العداد التلقائي الدائري -->
+        <div class="meter-wrap">
+          <svg class="meter-svg" viewBox="0 0 164 164">
+            <circle class="meter-track" cx="82" cy="82" r="68" />
+            <circle id="meter-ring" class="meter-progress" cx="82" cy="82" r="68" />
+          </svg>
+
+          <div class="meter-center">
+            <div class="live-badge">
+              <span class="pulse-dot"></span>
+              <span>عداد تلقائي</span>
+            </div>
+            <div id="bal-pending" class="pending-amount">+0.0000</div>
+            <div id="cycle-sec" class="cycle-timer">00s / 60s</div>
+          </div>
+        </div>
+
+        <!-- مؤشر تقدم الدورة الزمنية -->
+        <div class="bar-meter">
+          <div class="bar-head">
+            <span>مؤشر دورة التعدين الحية</span>
+            <span id="cycle-pct" style="color:var(--gold-2); font-weight:700; direction:ltr;">0%</span>
+          </div>
+          <div class="bar-track">
+            <div id="cycle-bar" class="bar-fill"></div>
+          </div>
+        </div>
+
+        <button id="claim-btn" class="btn-gold" type="button">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#090805" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z" />
+          </svg>
+          <span>استلام أرباح التعدين</span>
+        </button>
       </div>
     </section>
 
+    <!-- تبويب المهام -->
     <section id="tab-tasks" class="view">
+      <div class="section-hdr">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>المهام والمكافآت</span>
+      </div>
       <div id="tasks-box" style="display:flex; flex-direction:column; gap:10px;"></div>
     </section>
 
+    <!-- تبويب المحفظة -->
     <section id="tab-wallet" class="view">
-      <div class="box">
-        <div style="font-weight:700;">محفظة العضو (TON)</div>
-        <div id="tc-btn" style="display:flex; justify-content:center; min-height:42px;"></div>
-        <div>
-          <div style="font-size:0.76rem; color:var(--muted);">العنوان المربوط</div>
-          <div id="w-addr" class="ltr">غير مربوط</div>
+      <div class="panel">
+        <div class="section-hdr">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="url(#goldGrad)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="14" rx="3" />
+            <path d="M16 13h2" />
+            <path d="M6 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+          </svg>
+          <span>محفظة العضو الخاصة (TON)</span>
         </div>
-        <div>
-          <div style="font-size:0.76rem; color:var(--muted);">رصيد TON</div>
-          <div id="w-ton" class="ltr">—</div>
+
+        <p style="font-size:0.82rem; color:var(--muted); line-height:1.5;">
+          اربط محفظتك الخاصة بحسابك في تليجرام لعرض رصيدك مع الحفاظ الكامل على عملاتك.
+        </p>
+
+        <div id="tc-btn" style="display:flex; justify-content:center; min-height:44px;"></div>
+
+        <div class="stat-row">
+          <div class="stat-lbl">عنوان المحفظة المربوط</div>
+          <div id="w-addr" class="stat-val">غير مربوط</div>
         </div>
-        <div>
-          <div style="font-size:0.76rem; color:var(--muted);">رصيد العملة</div>
-          <div id="w-jetton" class="ltr">—</div>
+
+        <div class="stat-row">
+          <div class="stat-lbl">رصيد TON</div>
+          <div id="w-ton" class="stat-val">—</div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat-lbl">رصيد العملة</div>
+          <div id="w-jetton" class="stat-val">—</div>
         </div>
       </div>
     </section>
   </div>
 
-  <nav class="nav">
-    <button class="active" data-t="mining" type="button"><span>⛏️</span><span>التعدين</span></button>
-    <button data-t="tasks" type="button"><span>📋</span><span>المهام</span></button>
-    <button data-t="wallet" type="button"><span>👛</span><span>المحفظة</span></button>
+  <!-- شريط التنقل السفلي بأيقونات ذهبية -->
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-t="mining" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 6.5l3 3" />
+        <path d="M9 12l8.5-8.5a2.12 2.12 0 1 1 3 3L12 15" />
+        <path d="M12 15l-6 6-3-3 6-6" />
+      </svg>
+      <span>التعدين</span>
+    </button>
+
+    <button class="nav-btn" data-t="tasks" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="4" y="3" width="16" height="18" rx="2" />
+        <path d="M8 9h8" />
+        <path d="M8 13h6" />
+        <path d="M8 17h4" />
+      </svg>
+      <span>المهام</span>
+    </button>
+
+    <button class="nav-btn" data-t="wallet" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="2" y="6" width="20" height="14" rx="3" />
+        <path d="M16 13h2" />
+        <path d="M6 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2" />
+      </svg>
+      <span>المحفظة</span>
+    </button>
   </nav>
 
   <script>
     const tg = window.Telegram?.WebApp || null;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
     const tgUser = tg?.initDataUnsafe?.user || null;
 
     const TASKS = [
-      { id: 't1', title: 'الانضمام إلى القناة', reward: 0.25 },
+      { id: 't1', title: 'الانضمام إلى القناة الرسمية', reward: 0.25 },
       { id: 't2', title: 'ربط محفظة TON الخاصة بك', reward: 0.50 },
       { id: 't3', title: 'تفعيل التعدين اليومي', reward: 0.15 }
     ];
 
-    let state = { balance: 0, pendingMining: 0, ratePerHour: 0.08, level: 1, completedTasks: [], wallet: null };
+    const CIRCUMFERENCE = 2 * Math.PI * 68;
+    const CYCLE_SECONDS = 60;
+
+    let state = {
+      balance: 0,
+      pendingMining: 0,
+      ratePerHour: 0.08,
+      level: 1,
+      completedTasks: [],
+      wallet: null
+    };
+
+    let cycleElapsed = 0;
     let tonConnectUI = null;
 
     function notify(text) {
-      const m = document.getElementById('msg');
+      const m = document.getElementById('toast');
       m.textContent = text;
       m.classList.add('show');
-      setTimeout(() => m.classList.remove('show'), 2400);
+      setTimeout(() => m.classList.remove('show'), 2500);
     }
 
-    document.querySelectorAll('.nav button').forEach((btn) => {
+    document.querySelectorAll('.nav-btn').forEach((btn) => {
       btn.addEventListener('click', () => {
-        document.querySelectorAll('.nav button').forEach((b) => b.classList.remove('active'));
+        document.querySelectorAll('.nav-btn').forEach((b) => b.classList.remove('active'));
         document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
         btn.classList.add('active');
         document.getElementById(`tab-${btn.dataset.t}`).classList.add('active');
@@ -174,6 +684,18 @@
     function shortAddr(a) {
       if (!a || a.length < 12) return a || 'غير مربوط';
       return `${a.slice(0, 6)}...${a.slice(-4)}`;
+    }
+
+    function updateCounterIndicator() {
+      const ratio = Math.min(1, cycleElapsed / CYCLE_SECONDS);
+      const offset = CIRCUMFERENCE * (1 - ratio);
+      const pct = Math.round(ratio * 100);
+
+      document.getElementById('meter-ring').style.strokeDashoffset = offset.toFixed(2);
+      document.getElementById('cycle-bar').style.width = `${pct}%`;
+      document.getElementById('cycle-pct').textContent = `${pct}%`;
+      document.getElementById('cycle-sec').textContent = `${String(cycleElapsed).padStart(2, '0')}s / ${CYCLE_SECONDS}s`;
+      document.getElementById('bal-pending').textContent = `+${Number(state.pendingMining || 0).toFixed(4)}`;
     }
 
     async function fetchBalances(wallet) {
@@ -207,12 +729,12 @@
 
     function render() {
       document.getElementById('u-name').textContent = tgUser?.first_name || 'عضو';
-      document.getElementById('u-info').textContent = `المستوى ${state.level} • ${state.ratePerHour}/ساعة`;
+      document.getElementById('u-sub').textContent = `المستوى ${state.level} • ${state.ratePerHour}/ساعة`;
       document.getElementById('bal-total').textContent = Number(state.balance || 0).toFixed(4);
-      document.getElementById('bal-pending').textContent = `+${Number(state.pendingMining || 0).toFixed(4)}`;
-
-      document.getElementById('u-wallet').textContent = shortAddr(state.wallet?.address);
+      document.getElementById('u-wallet-pill').textContent = shortAddr(state.wallet?.address);
       document.getElementById('w-addr').textContent = state.wallet?.address || 'غير مربوط';
+
+      updateCounterIndicator();
       fetchBalances(state.wallet);
 
       const tasksBox = document.getElementById('tasks-box');
@@ -220,13 +742,20 @@
       TASKS.forEach((t) => {
         const done = state.completedTasks.includes(t.id);
         const el = document.createElement('div');
-        el.className = 'task';
+        el.className = 'task-item';
         el.innerHTML = `
-          <div>
-            <div style="font-weight:700; font-size:0.88rem;">${t.title}</div>
-            <div style="color:var(--gold); font-size:0.8rem; margin-top:2px;">+${t.reward.toFixed(2)}</div>
+          <div class="task-left">
+            <div class="task-icon">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="url(#goldGrad)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />
+              </svg>
+            </div>
+            <div>
+              <div class="task-title">${t.title}</div>
+              <div class="task-reward">+${t.reward.toFixed(2)}</div>
+            </div>
           </div>
-          <button class="task-btn ${done ? 'done' : ''}" ${done ? 'disabled' : ''}>${done ? 'تم' : 'إتمام'}</button>
+          <button class="task-btn ${done ? 'done' : ''}" ${done ? 'disabled' : ''}>${done ? 'مكتملة' : 'إتمام'}</button>
         `;
         if (!done) el.querySelector('button').addEventListener('click', () => doTask(t));
         tasksBox.appendChild(el);
@@ -235,7 +764,8 @@
 
     setInterval(() => {
       state.pendingMining = Number((Number(state.pendingMining || 0) + (state.ratePerHour || 0.08) / 3600).toFixed(4));
-      document.getElementById('bal-pending').textContent = `+${state.pendingMining.toFixed(4)}`;
+      cycleElapsed = (cycleElapsed + 1) % CYCLE_SECONDS;
+      updateCounterIndicator();
     }, 1000);
 
     async function loadState() {
@@ -263,6 +793,7 @@
         const d = await r.json();
         if (d?.ok && d.user) {
           state = d.user;
+          cycleElapsed = 0;
           render();
           notify(`تم استلام +${Number(d.claimed || 0).toFixed(4)}`);
         }
