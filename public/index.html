@@ -3,60 +3,422 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DBO — تعدين تلقائي وإرسال</title>
+  <title>DBO — الواجهة الذهبية للتعدين والإرسال</title>
   <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <script src="https://unpkg.com/@ton/core@latest/dist/ton-core.umd.js"></script>
   <style>
+    :root {
+      --gold-1: #fff3b0;
+      --gold-2: #f5c84c;
+      --gold-3: #d49b27;
+      --gold-4: #8c5d0c;
+      --black-gloss-1: #16181f;
+      --black-gloss-2: #090a0d;
+      --black-card: rgba(16, 18, 24, 0.92);
+      --text-main: #f8fafc;
+      --text-muted: #b8b2a6;
+      --border-gold: rgba(245, 200, 76, 0.34);
+    }
+
     * { box-sizing: border-box; }
-    body { font-family: sans-serif; background: #0b1120; color: #f8fafc; margin: 0; padding: 20px; }
-    .app { max-width: 440px; margin: auto; background: #1e293b; border-radius: 16px; padding: 20px; }
-    h2 { margin: 0 0 6px; font-size: 20px; }
-    .addr { font-size: 11px; color: #94a3b8; word-break: break-all; margin-bottom: 12px; }
-    #tc-btn { display: flex; justify-content: center; margin: 14px 0; }
-    .stat { background: #0f172a; padding: 12px; border-radius: 10px; margin: 10px 0; font-size: 14px; }
-    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; background: #14532d; color: #86efac; margin-bottom: 8px; }
-    .badge.warn { background: #451a03; color: #fdba74; }
-    button { border: 0; border-radius: 10px; padding: 11px; font-size: 14px; font-weight: bold; cursor: pointer; background: #2563eb; color: #fff; }
-    button.sec { background: #334155; }
-    input { width: 100%; padding: 10px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 8px; }
-    .box { background: #0f172a; border-radius: 10px; padding: 12px; margin-top: 14px; max-height: 180px; overflow-y: auto; font-size: 13px; }
-    .msg { padding: 6px 0; border-bottom: 1px solid #1e293b; }
-    .msg:last-child { border-bottom: 0; }
-    .status { margin-top: 10px; font-size: 13px; color: #38bdf8; min-height: 18px; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+      color: var(--text-main);
+      padding: 22px 16px;
+      background:
+        radial-gradient(circle at 50% -10%, rgba(245, 200, 76, 0.22), transparent 52%),
+        linear-gradient(165deg, #1b1e26 0%, #0b0c10 48%, #050507 100%);
+    }
+
+    .app {
+      position: relative;
+      max-width: 440px;
+      margin: auto;
+      background: linear-gradient(180deg, rgba(28, 31, 41, 0.96) 0%, var(--black-card) 45%, rgba(7, 8, 11, 0.98) 100%);
+      border-radius: 22px;
+      padding: 22px 20px;
+      border: 1px solid var(--border-gold);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.85),
+        inset 0 1px 0 rgba(255, 243, 176, 0.35),
+        0 0 32px rgba(212, 155, 39, 0.12);
+      overflow: hidden;
+    }
+
+    /* لمعة علوية زجاجية سوداء ذهبية */
+    .app::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto 0;
+      height: 120px;
+      background: linear-gradient(135deg, rgba(255, 243, 176, 0.14), rgba(245, 200, 76, 0.03) 55%, transparent 100%);
+      pointer-events: none;
+    }
+
+    .header {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .logo-mark {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(145deg, var(--gold-1), var(--gold-2) 45%, var(--gold-3) 85%, var(--gold-4));
+      color: #090a0d;
+      box-shadow:
+        0 6px 18px rgba(212, 155, 39, 0.35),
+        inset 0 1px 1px rgba(255, 255, 255, 0.8);
+      flex-shrink: 0;
+    }
+
+    h2 {
+      margin: 0;
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, var(--gold-1), var(--gold-2), #e5b238);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .sub-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .contract-box {
+      position: relative;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), rgba(0, 0, 0, 0.45));
+      border: 1px solid rgba(245, 200, 76, 0.2);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 11px;
+      color: #d6cbb2;
+      word-break: break-all;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+
+    .contract-box svg {
+      flex-shrink: 0;
+      margin-top: 2px;
+      color: var(--gold-2);
+    }
+
+    .badge {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      background: linear-gradient(135deg, rgba(245, 200, 76, 0.16), rgba(140, 93, 12, 0.14));
+      border: 1px solid rgba(245, 200, 76, 0.45);
+      color: var(--gold-1);
+      box-shadow: inset 0 1px 0 rgba(255, 243, 176, 0.2);
+    }
+
+    .badge.warn {
+      background: linear-gradient(135deg, rgba(185, 28, 28, 0.22), rgba(69, 10, 10, 0.35));
+      border-color: rgba(248, 113, 113, 0.45);
+      color: #fecaca;
+    }
+
+    .badge svg {
+      flex-shrink: 0;
+    }
+
+    #tc-btn {
+      position: relative;
+      display: flex;
+      justify-content: center;
+      margin: 14px 0 16px;
+    }
+
+    .stat-card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(32, 36, 48, 0.85), rgba(8, 9, 13, 0.96));
+      border: 1px solid rgba(245, 200, 76, 0.28);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 16px;
+      box-shadow:
+        inset 0 1px 0 rgba(255, 243, 176, 0.16),
+        0 10px 24px rgba(0, 0, 0, 0.5);
+    }
+
+    .stat-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(245, 200, 76, 0.12);
+      font-size: 13.5px;
+    }
+
+    .stat-row:last-child {
+      border-bottom: 0;
+      padding-bottom: 2px;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .stat-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: var(--text-muted);
+      font-size: 13px;
+    }
+
+    .stat-title svg {
+      color: var(--gold-2);
+      flex-shrink: 0;
+    }
+
+    .gold-val {
+      font-weight: 800;
+      color: var(--gold-1);
+      text-shadow: 0 0 14px rgba(245, 200, 76, 0.25);
+    }
+
+    .wallet-line {
+      font-size: 11.5px;
+      color: #e5d8b8;
+      word-break: break-all;
+      margin-top: 5px;
+      padding-right: 22px;
+    }
+
+    .form-group {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-icon {
+      position: absolute;
+      right: 12px;
+      color: var(--gold-2);
+      display: inline-flex;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px 40px 12px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(245, 200, 76, 0.28);
+      background: linear-gradient(180deg, rgba(12, 14, 20, 0.95), rgba(20, 23, 32, 0.92));
+      color: var(--text-main);
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input::placeholder {
+      color: #8c877c;
+      font-size: 12.5px;
+    }
+
+    input:focus {
+      border-color: var(--gold-2);
+      box-shadow: 0 0 0 3px rgba(245, 200, 76, 0.16);
+    }
+
+    .btn-send {
+      width: 100%;
+      margin-top: 6px;
+      padding: 13px 16px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 243, 176, 0.55);
+      background: linear-gradient(135deg, var(--gold-1) 0%, var(--gold-2) 42%, var(--gold-3) 82%, var(--gold-4) 100%);
+      color: #090a0d;
+      font-size: 14.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow:
+        0 10px 24px rgba(212, 155, 39, 0.34),
+        inset 0 1px 0 rgba(255, 255, 255, 0.75);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-send:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-send:active {
+      transform: scale(0.985);
+    }
+
+    .status-bar {
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(245, 200, 76, 0.08);
+      border: 1px solid rgba(245, 200, 76, 0.22);
+      color: var(--gold-1);
+      font-size: 12.5px;
+      min-height: 38px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-bar svg {
+      flex-shrink: 0;
+      color: var(--gold-2);
+    }
   </style>
 </head>
 <body>
   <div class="app">
-    <h2>عملة DBO</h2>
-    <div class="addr">العقد: EQDn0ZOUpzMgwDvGoFFvCNoVTd7G5TzimqfBIEQDo1aZ0Cnw</div>
-
-    <div id="authBadge" class="badge warn">جاري التحقق من بيانات العضو...</div>
-    <div id="tc-btn"></div>
-
-    <div class="stat">
-      <div>العضو: <strong id="memberInfo">غير متحقق</strong></div>
-      <div style="margin-top:6px;">الرصيد: <strong id="bal">0</strong> DBO</div>
-      <div class="addr" id="wallet" style="margin:6px 0 0;">المحفظة: غير مربوطة</div>
+    <!-- رأس الواجهة مع أيقونة العملة -->
+    <div class="header">
+      <div class="logo-mark" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2l8 4.5v11L12 22l-8-4.5v-11L12 2z"/>
+          <path d="M12 7v10"/>
+          <path d="M8.5 10.5L12 7l3.5 3.5"/>
+        </svg>
+      </div>
+      <div>
+        <h2>عملة DBO</h2>
+        <div class="sub-label">تعدين تلقائي وتحويل مباشر على TON</div>
+      </div>
     </div>
 
-    <button class="sec" style="width:100%;" onclick="renderInbox()">📥 تحديث الإن بوكس</button>
+    <!-- عنوان العقد -->
+    <div class="contract-box">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+        <polyline points="14 2 14 8 20 8"/>
+      </svg>
+      <span>العقد: EQDn0ZOUpzMgwDvGoFFvCNoVTd7G5TzimqfBIEQDo1aZ0Cnw</span>
+    </div>
 
-    <input id="toAddr" placeholder="عنوان المستلم (اتركه فارغاً للإرسال لمحفظتك)" />
-    <input id="amt" type="number" step="any" placeholder="كمية DBO للإرسال" />
-    <button style="width:100%;margin-top:10px" onclick="sendDBO()">📤 إرسال DBO فعلياً</button>
+    <!-- حالة التحقق من العضو -->
+    <div id="authBadge" class="badge warn">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+      <span id="authText">جاري التحقق من بيانات العضو...</span>
+    </div>
 
-    <div class="status" id="status"></div>
+    <!-- زر ربط TON Connect -->
+    <div id="tc-btn"></div>
 
-    <div class="box">
-      <strong>📥 الإن بوكس</strong>
-      <div id="inbox"></div>
+    <!-- بطاقة بيانات العضو والرصيد والمحفظة -->
+    <div class="stat-card">
+      <div class="stat-row">
+        <span class="stat-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+          </svg>
+          العضو
+        </span>
+        <strong id="memberInfo" class="gold-val">غير متحقق</strong>
+      </div>
+
+      <div class="stat-row">
+        <span class="stat-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v10"/>
+            <path d="M15 9.5a3 3 0 0 0-6 0c0 2.5 6 2.5 6 5a3 3 0 0 1-6 0"/>
+          </svg>
+          الرصيد
+        </span>
+        <span><strong id="bal" class="gold-val">0</strong> <span class="gold-val">DBO</span></span>
+      </div>
+
+      <div class="stat-row">
+        <span class="stat-title">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
+            <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
+            <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
+          </svg>
+          المحفظة المرتبطة
+        </span>
+        <div id="wallet" class="wallet-line">غير مربوطة</div>
+      </div>
+    </div>
+
+    <!-- حقول الإرسال الفعلي -->
+    <div class="form-group">
+      <div class="input-wrap">
+        <span class="input-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 2L11 13"/>
+            <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
+          </svg>
+        </span>
+        <input id="toAddr" placeholder="عنوان المستلم (اتركه فارغاً للإرسال لمحفظتك)" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <div class="input-wrap">
+        <span class="input-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="1" x2="12" y2="23"/>
+            <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </span>
+        <input id="amt" type="number" step="any" placeholder="كمية DBO للإرسال" />
+      </div>
+    </div>
+
+    <button class="btn-send" onclick="sendDBO()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="19" x2="12" y2="5"/>
+        <polyline points="5 12 12 5 19 12"/>
+      </svg>
+      <span>إرسال DBO فعلياً</span>
+    </button>
+
+    <!-- شريط الحالة والتعدين التلقائي -->
+    <div class="status-bar">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+      </svg>
+      <span id="status">جاري تهيئة التعدين التلقائي...</span>
     </div>
   </div>
 
   <script>
     const MASTER = "EQDn0ZOUpzMgwDvGoFFvCNoVTd7G5TzimqfBIEQDo1aZ0Cnw";
-    const KEY = "debo_member_state_v2";
-    const AUTO_MINE_MS = 10000; // تعدين تلقائي كل 10 ثوانٍ (+10 DBO)
+    const KEY = "debo_gold_member_v3";
+    const AUTO_MINE_MS = 10000;
     const AUTO_MINE_REWARD = 10;
 
     let connectedAddr = null;
@@ -84,8 +446,7 @@
         memberId: seedId,
         wallet: walletAddr,
         balance: 0,
-        lastLogin: Date.now(),
-        inbox: []
+        lastLogin: Date.now()
       };
     }
 
@@ -99,17 +460,15 @@
 
       if (!raw || typeof raw !== "object") {
         const fresh = createDefaultState(walletAddr);
-        fresh.inbox.unshift(`${new Date().toLocaleTimeString("ar-EG")} — ✅ تم إنشاء والتحقق من ملف العضو (${fresh.memberId})`);
         localStorage.setItem(KEY, JSON.stringify(fresh));
         return { ok: true, state: fresh };
       }
 
       const validId = typeof raw.memberId === "string" && raw.memberId.trim().length >= 5;
       const validBal = typeof raw.balance === "number" && Number.isFinite(raw.balance) && raw.balance >= 0;
-      const validInbox = Array.isArray(raw.inbox);
       const validWallet = raw.wallet === null || isValidTonAddress(raw.wallet);
 
-      if (!validId || !validBal || !validInbox || !validWallet) {
+      if (!validId || !validBal || !validWallet) {
         return { ok: false, reason: "بيانات العضو غير سليمة أو تالفة" };
       }
 
@@ -132,30 +491,10 @@
       localStorage.setItem(KEY, JSON.stringify(st));
     }
 
-    function addMsg(text) {
-      const check = verifyAndLoadMember(connectedAddr);
-      if (!check.ok) return;
-      const st = check.state;
-      st.inbox.unshift(`${new Date().toLocaleTimeString("ar-EG")} — ${text}`);
-      st.inbox = st.inbox.slice(0, 25);
-      saveState(st);
-      renderInbox();
-    }
-
     function renderAll(st) {
       document.getElementById("memberInfo").innerText = `${st.memberId} (متحقق)`;
       document.getElementById("bal").innerText = st.balance;
-      document.getElementById("wallet").innerText = `المحفظة: ${st.wallet || "غير مربوطة"}`;
-      renderInbox();
-    }
-
-    function renderInbox() {
-      const box = document.getElementById("inbox");
-      const check = verifyAndLoadMember(connectedAddr);
-      const items = check.ok ? check.state.inbox : [];
-      box.innerHTML = items.length
-        ? items.map(m => `<div class="msg">${m}</div>`).join("")
-        : `<div class="msg">لا توجد رسائل بعد</div>`;
+      document.getElementById("wallet").innerText = st.wallet || "غير مربوطة";
     }
 
     function setStatus(t) {
@@ -180,14 +519,9 @@
           return;
         }
         check.state.balance += AUTO_MINE_REWARD;
-        check.state.inbox.unshift(
-          `${new Date().toLocaleTimeString("ar-EG")} — ⚡ تعدين تلقائي +${AUTO_MINE_REWARD} DBO`
-        );
-        check.state.inbox = check.state.inbox.slice(0, 25);
         saveState(check.state);
         document.getElementById("bal").innerText = check.state.balance;
-        renderInbox();
-        setStatus(`⚡ التعدين التلقائي نشط (+${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ)`);
+        setStatus(`تعدين تلقائي نشط: +${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ`);
       }, AUTO_MINE_MS);
     }
 
@@ -200,8 +534,9 @@
       verifiedMember = check.state;
       const badge = document.getElementById("authBadge");
       badge.className = "badge";
-      badge.innerText = "✔ تم التحقق من بيانات العضو — التعدين التلقائي يعمل";
+      document.getElementById("authText").innerText = "تم التحقق من بيانات العضو — التعدين التلقائي يعمل";
       renderAll(check.state);
+      setStatus(`التعدين التلقائي نشط (+${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ)`);
       startAutoMining();
     }
 
@@ -210,9 +545,9 @@
       stopAutoMining();
       const badge = document.getElementById("authBadge");
       badge.className = "badge warn";
-      badge.innerText = `✖ فشل التحقق: ${reason}`;
+      document.getElementById("authText").innerText = `فشل التحقق: ${reason}`;
       document.getElementById("memberInfo").innerText = "غير متحقق";
-      setStatus(`⚠️ ${reason}`);
+      setStatus(reason);
     }
 
     async function getJettonWallet(ownerAddr) {
@@ -251,22 +586,22 @@
       }
       try {
         if (!connectedAddr) {
-          setStatus("⚠️ اربط محفظتك أولاً");
+          setStatus("اربط محفظتك أولاً قبل الإرسال");
           return;
         }
         const amount = Number(document.getElementById("amt").value);
         if (!amount || amount <= 0) {
-          setStatus("⚠️ أدخل كمية صحيحة");
+          setStatus("أدخل كمية صحيحة من عملة DBO");
           return;
         }
         const toAddr = (document.getElementById("toAddr").value || connectedAddr).trim();
         if (!isValidTonAddress(toAddr)) {
-          setStatus("⚠️ عنوان المستلم غير صحيح");
+          setStatus("عنوان المستلم غير صحيح");
           return;
         }
 
         const { Address, beginCell, toNano } = window.TonCore;
-        setStatus("جاري تجهيز المعاملة...");
+        setStatus("جاري تجهيز معاملة تحويل DBO...");
         const senderJettonWallet = await getJettonWallet(connectedAddr);
         const body = beginCell()
           .storeUint(0x0f8a7ea5, 32)
@@ -288,10 +623,9 @@
           }]
         });
 
-        addMsg(`📤 إرسال ${amount} DBO إلى ${toAddr}`);
-        setStatus("✅ تم إرسال طلب المعاملة إلى المحفظة");
+        setStatus(`تم إرسال طلب تحويل ${amount} DBO إلى المحفظة`);
       } catch (e) {
-        setStatus(`❌ ${e.message || "فشل الإرسال"}`);
+        setStatus(e.message || "فشل إرسال المعاملة");
       }
     }
 
@@ -299,14 +633,12 @@
       if (wallet) {
         connectedAddr = wallet.account.address;
         applyAuthSuccess(connectedAddr);
-        addMsg(`🔗 تم التحقق من المحفظة عند الدخول: ${connectedAddr}`);
       } else {
         connectedAddr = null;
         applyAuthSuccess(null);
       }
     });
 
-    // تحقق فوري عند كل دخول أو رجوع للتبويب
     applyAuthSuccess(null);
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
