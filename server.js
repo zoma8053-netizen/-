@@ -6,7 +6,6 @@ const { URL } = require('url');
 const PORT = process.env.PORT || 3000;
 const ICON_URL = process.env.ICON_URL || 'https://wallet.tg/images/logo-288.png';
 const TWA_RETURN_URL = 'https://t.me/Debo66bot/Debo';
-const UPGRADE_RECEIVER = process.env.UPGRADE_RECEIVER_ADDRESS || 'UQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c';
 
 const users = new Map();
 
@@ -17,7 +16,6 @@ function getUser(tgUser) {
       id,
       firstName: tgUser?.first_name || 'عضو Debo',
       balance: 0.1254,
-      pendingMining: 0,
       ratePerHour: 24.3,
       hashRate: 12.5,
       level: 1,
@@ -25,7 +23,7 @@ function getUser(tgUser) {
       invitedCount: 0,
       dailyClaimed: false,
       completedTasks: [],
-      wallet: null
+      walletAddress: ''
     });
   }
   const u = users.get(id);
@@ -65,18 +63,15 @@ const HTML_PAGE = `<!DOCTYPE html>
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Debo • Mini App</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
   <style>
     :root {
       --bg: #050508;
-      --surface: #0e0e14;
       --card: #15141e;
       --card-elev: #1b1927;
       --gold-light: #fff3b8;
       --gold: #e8b948;
       --gold-deep: #9c6b12;
       --violet-btn: #252138;
-      --accent-btn: #6d5dfc;
       --green-badge: rgba(34, 197, 94, 0.18);
       --green-txt: #4ade80;
       --text: #f8f7fc;
@@ -118,7 +113,6 @@ const HTML_PAGE = `<!DOCTYPE html>
     .mini-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
       background: rgba(232, 185, 72, 0.12);
       border: 1px solid var(--line);
       color: var(--gold-light);
@@ -154,11 +148,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       letter-spacing: -0.5px;
     }
 
-    .bal-unit {
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--gold-light);
-    }
+    .bal-unit { font-size: 1.05rem; font-weight: 800; color: var(--gold-light); }
 
     .today-gain {
       margin-top: 8px;
@@ -271,12 +261,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       gap: 7px;
     }
 
-    .sec-heading {
-      font-size: 1rem;
-      font-weight: 800;
-      color: var(--text);
-      margin: 2px 2px;
-    }
+    .sec-heading { font-size: 1rem; font-weight: 800; color: var(--text); margin: 2px 2px; }
 
     .quest-row {
       display: flex;
@@ -289,11 +274,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       padding: 13px;
     }
 
-    .quest-left {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-    }
+    .quest-left { display: flex; align-items: center; gap: 11px; }
 
     .q-icon {
       width: 42px;
@@ -330,27 +311,31 @@ const HTML_PAGE = `<!DOCTYPE html>
     .tab-pane { display: none; flex-direction: column; gap: 12px; }
     .tab-pane.active { display: flex; }
 
-    .btn-gold-full {
+    .tg-wallet-btn {
       width: 100%;
-      padding: 13px;
-      border-radius: 14px;
+      padding: 14px;
+      border-radius: 15px;
       border: 1px solid rgba(255, 243, 184, 0.55);
       background: linear-gradient(135deg, var(--gold-light), var(--gold) 55%, var(--gold-deep));
       color: #090702;
       font-weight: 900;
-      font-size: 0.9rem;
+      font-size: 0.92rem;
       cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
     }
 
-    .btn-dark-full {
+    .btn-save {
       width: 100%;
-      padding: 12px;
-      border-radius: 14px;
+      padding: 11px;
+      border-radius: 13px;
       border: 1px solid var(--line);
-      background: rgba(232, 185, 72, 0.1);
+      background: rgba(232, 185, 72, 0.12);
       color: var(--gold-light);
       font-weight: 800;
-      font-size: 0.85rem;
+      font-size: 0.84rem;
       cursor: pointer;
     }
 
@@ -425,7 +410,6 @@ const HTML_PAGE = `<!DOCTYPE html>
   </style>
 </head>
 <body>
-  <!-- أيقونات SVG مدمجة جاهزة للاستخدام -->
   <svg width="0" height="0" style="position:absolute">
     <defs>
       <linearGradient id="deboGold" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -445,6 +429,10 @@ const HTML_PAGE = `<!DOCTYPE html>
       <path d="M11 8l6 6" stroke="url(#deboGold)" stroke-width="2.2" stroke-linecap="round" />
       <path d="M13 10l-8.5 8.5a1.5 1.5 0 0 0 2.1 2.1L15 12" stroke="url(#deboGold)" stroke-width="2.2" stroke-linecap="round" fill="none" />
       <path d="M16 3c2.5 0 5 2.5 5 5" stroke="url(#deboGold)" stroke-width="2.2" stroke-linecap="round" fill="none" />
+    </symbol>
+
+    <symbol id="ic-tg-wallet" viewBox="0 0 24 24">
+      <path d="M21.5 4.5L3.2 11.6c-1.2.5-1.2 1.2-.2 1.5l4.7 1.5 10.9-6.9c.5-.3 1-.1.6.2l-8.8 8-.3 4.8c.5 0 .7-.2 1-.5l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L23 6c.3-1.2-.5-1.8-1.5-1.5z" fill="currentColor" />
     </symbol>
 
     <symbol id="ic-wallet" viewBox="0 0 24 24">
@@ -496,7 +484,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </header>
 
-    <!-- تبويب التعدين -->
     <div id="pane-mining" class="tab-pane active">
       <div class="card">
         <div class="bal-lbl">رصيدك الحالي</div>
@@ -505,7 +492,7 @@ const HTML_PAGE = `<!DOCTYPE html>
           <span id="bal-main" class="bal-num">0.1254</span>
           <span class="bal-unit">DEBO</span>
         </div>
-        <div id="today-gain" class="today-gain">+0.82 اليوم ↗</div>
+        <div class="today-gain">+0.82 اليوم ↗</div>
       </div>
 
       <div class="card">
@@ -584,32 +571,29 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- تبويب المحفظة -->
     <div id="pane-wallet" class="tab-pane">
       <div class="card" style="display:flex; flex-direction:column; gap:10px;">
-        <div class="q-title" style="color:var(--gold-light);">محفظة تليجرام و TON</div>
-        <button id="tg-wallet-btn" class="btn-gold-full" type="button">ربط محفظة تليجرام (@wallet)</button>
-        <button id="ton-wallet-btn" class="btn-dark-full" type="button">ربط محفظة TON</button>
+        <div class="q-title" style="color:var(--gold-light);">محفظة تليجرام</div>
 
-        <input id="manual-addr" class="addr-inp" type="text" placeholder="أو الصق عنوان محفظة TON (UQ... أو EQ...)" />
-        <button id="save-addr-btn" class="btn-dark-full" type="button">حفظ عنوان TON وعرض الرصيد</button>
+        <button id="tg-wallet-btn" class="tg-wallet-btn" type="button">
+          <svg width="18" height="18"><use href="#ic-tg-wallet"></use></svg>
+          <span>ربط محفظة تليجرام</span>
+        </button>
+
+        <input id="wallet-addr-inp" class="addr-inp" type="text" placeholder="أدخل عنوان محفظة تليجرام لحفظه" />
+        <button id="save-wallet-btn" class="btn-save" type="button">حفظ عنوان المحفظة</button>
 
         <div class="kv-box">
-          <span class="q-sub">العنوان</span>
-          <span id="w-addr" style="color:var(--gold-light); direction:ltr; font-weight:700;">غير مربوط</span>
+          <span class="q-sub">المحفظة</span>
+          <span id="w-status" style="color:var(--gold-light); font-weight:700;">غير مربوطة</span>
         </div>
         <div class="kv-box">
-          <span class="q-sub">رصيد TON</span>
-          <span id="w-ton" style="color:var(--gold-light); direction:ltr; font-weight:700;">—</span>
-        </div>
-        <div class="kv-box">
-          <span class="q-sub">رصيد عملة DEBO</span>
-          <span id="w-jetton" style="color:var(--gold-light); direction:ltr; font-weight:700;">—</span>
+          <span class="q-sub">العنوان المحفوظ</span>
+          <span id="w-addr" style="color:var(--gold-light); direction:ltr; font-weight:700;">—</span>
         </div>
       </div>
     </div>
 
-    <!-- تبويب المهام -->
     <div id="pane-tasks" class="tab-pane">
       <div class="card" style="display:flex; flex-direction:column; gap:10px;">
         <div class="q-title" style="color:var(--gold-light);">جميع المهام المتاحة</div>
@@ -617,7 +601,6 @@ const HTML_PAGE = `<!DOCTYPE html>
       </div>
     </div>
 
-    <!-- تبويب الأصدقاء -->
     <div id="pane-friends" class="tab-pane">
       <div class="card" style="display:flex; flex-direction:column; gap:10px;">
         <div class="q-title" style="color:var(--gold-light);">برنامج دعوة الأصدقاء</div>
@@ -626,11 +609,10 @@ const HTML_PAGE = `<!DOCTYPE html>
           <span class="q-sub">عدد المدعوين</span>
           <span id="f-count" style="color:var(--gold-light); font-weight:800;">0</span>
         </div>
-        <button id="copy-ref-btn" class="btn-gold-full" type="button">نسخ رابط الدعوة</button>
+        <button id="copy-ref-btn" class="tg-wallet-btn" type="button">نسخ رابط الدعوة</button>
       </div>
     </div>
 
-    <!-- تبويب الإعدادات -->
     <div id="pane-settings" class="tab-pane">
       <div class="card" style="display:flex; flex-direction:column; gap:10px;">
         <div class="q-title" style="color:var(--gold-light);">إعدادات الحساب</div>
@@ -646,7 +628,6 @@ const HTML_PAGE = `<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- شريط التنقل السفلي بخمسة أقسام -->
   <nav class="b-nav">
     <button class="b-item active" data-p="mining" type="button">
       <svg width="21" height="21"><use href="#ic-pickaxe"></use></svg>
@@ -679,16 +660,14 @@ const HTML_PAGE = `<!DOCTYPE html>
     }
     const tgUser = tg?.initDataUnsafe?.user || null;
 
-    let receiverAddr = '${UPGRADE_RECEIVER}';
     const TASKS = [
       { id: 't1', title: 'الانضمام إلى قناة Debo الرسمية', reward: 50 },
-      { id: 't2', title: 'ربط محفظة تليجرام أو TON', reward: 100 },
+      { id: 't2', title: 'حفظ عنوان محفظة تليجرام', reward: 100 },
       { id: 't3', title: 'تفعيل تعزيز التعدين ×2', reward: 75 }
     ];
 
     let state = {
       balance: 0.1254,
-      pendingMining: 0,
       ratePerHour: 24.3,
       hashRate: 12.5,
       level: 1,
@@ -696,12 +675,11 @@ const HTML_PAGE = `<!DOCTYPE html>
       invitedCount: 0,
       dailyClaimed: false,
       completedTasks: [],
-      wallet: null
+      walletAddress: ''
     };
 
     let uptimeSec = 2 * 3600 + 14 * 60 + 32;
     let progressPct = 68;
-    let tonUI = null;
 
     function notify(msg) {
       const el = document.getElementById('toast');
@@ -721,7 +699,7 @@ const HTML_PAGE = `<!DOCTYPE html>
     });
 
     function shortAddr(a) {
-      return a && a.length > 10 ? a.slice(0, 6) + '...' + a.slice(-4) : (a || 'غير مربوط');
+      return a && a.length > 10 ? a.slice(0, 6) + '...' + a.slice(-4) : (a || '—');
     }
 
     function formatHMS(total) {
@@ -731,27 +709,8 @@ const HTML_PAGE = `<!DOCTYPE html>
       return h + ':' + m + ':' + s;
     }
 
-    async function fetchBalances(wallet) {
-      const addr = wallet?.friendlyAddress || wallet?.address;
-      if (!addr) {
-        document.getElementById('w-ton').textContent = '—';
-        document.getElementById('w-jetton').textContent = '—';
-        return;
-      }
-      try {
-        const rpc = wallet.chain === -3 ? 'https://testnet.toncenter.com/api/v2/getAddressBalance' : 'https://toncenter.com/api/v2/getAddressBalance';
-        const d = await (await fetch(rpc + '?address=' + encodeURIComponent(addr))).json();
-        document.getElementById('w-ton').textContent = d?.ok ? (Number(d.result) / 1e9).toFixed(4) + ' TON' : '0.0000 TON';
-      } catch { document.getElementById('w-ton').textContent = 'غير متاح'; }
-
-      try {
-        const d = await (await fetch('/api/jetton-balance?owner=' + encodeURIComponent(addr))).json();
-        document.getElementById('w-jetton').textContent = d?.ok ? d.balance + ' ' + (d.symbol || 'DEBO') : '0.0000 DEBO';
-      } catch { document.getElementById('w-jetton').textContent = 'غير متاح'; }
-    }
-
-    function render(refreshWallet = false) {
-      const addr = state.wallet?.friendlyAddress || state.wallet?.address || '';
+    function render() {
+      const addr = state.walletAddress || '';
       document.getElementById('bal-main').textContent = Number(state.balance || 0).toFixed(4);
       document.getElementById('m-hash').textContent = Number(state.hashRate || 12.5).toFixed(1) + ' H/s';
       document.getElementById('m-rate').textContent = '+' + Number(state.ratePerHour || 24.3).toFixed(1) + ' DEBO';
@@ -761,8 +720,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       document.getElementById('prog-left').textContent = 'تقدم جلسة التعدين ' + progressPct + '% • ينتهي خلال 01:45:28';
 
       document.getElementById('mining-status-title').textContent = state.paused ? 'التعدين متوقف مؤقتاً' : 'التعدين نشط';
-      const badge = document.getElementById('mining-badge');
-      badge.textContent = state.paused ? 'متوقف' : 'نشط الآن';
+      document.getElementById('mining-badge').textContent = state.paused ? 'متوقف' : 'نشط الآن';
       document.getElementById('pause-btn').innerHTML = state.paused
         ? '<span>استئناف</span><span>▶</span>'
         : '<span>إيقاف مؤقت</span><span>II</span>';
@@ -771,12 +729,11 @@ const HTML_PAGE = `<!DOCTYPE html>
       dailyBtn.textContent = state.dailyClaimed ? 'تمت ✓' : 'مطالبة ✓';
       dailyBtn.classList.toggle('claimed', Boolean(state.dailyClaimed));
 
+      document.getElementById('w-status').textContent = addr ? 'مرتبطة' : 'غير مربوطة';
       document.getElementById('w-addr').textContent = shortAddr(addr);
       document.getElementById('f-count').textContent = String(state.invitedCount || 0);
       document.getElementById('s-name').textContent = tgUser?.first_name || 'عضو Debo';
       document.getElementById('s-level').textContent = 'المستوى ' + (state.level || 1);
-
-      if (refreshWallet) fetchBalances(state.wallet);
 
       const list = document.getElementById('tasks-container');
       list.innerHTML = '';
@@ -796,7 +753,7 @@ const HTML_PAGE = `<!DOCTYPE html>
               headers: { 'Content-Type': 'application/json' },
               body: JSON.stringify({ telegramUser: tgUser, taskId: t.id, reward: t.reward })
             })).json();
-            if (d?.ok) { state = d.user; render(false); notify('تمت إضافة +' + t.reward + ' DEBO'); }
+            if (d?.ok) { state = d.user; render(); notify('تمت إضافة +' + t.reward + ' DEBO'); }
           });
         }
         row.appendChild(btn);
@@ -817,27 +774,17 @@ const HTML_PAGE = `<!DOCTYPE html>
 
     document.getElementById('pause-btn').addEventListener('click', () => {
       state.paused = !state.paused;
-      render(false);
+      render();
       notify(state.paused ? 'تم الإيقاف المؤقت' : 'تم استئناف التعدين');
     });
 
     document.getElementById('boost-btn').addEventListener('click', async () => {
-      if (!tonUI || !(state.wallet?.address)) {
-        switchPane('wallet');
-        return notify('اربط المحفظة أولاً لتعزيز التعدين');
-      }
-      try {
-        const tx = await tonUI.sendTransaction({
-          validUntil: Math.floor(Date.now() / 1000) + 300,
-          messages: [{ address: receiverAddr, amount: '500000000' }]
-        });
-        const d = await (await fetch('/api/mining/upgrade', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telegramUser: tgUser, boc: tx?.boc })
-        })).json();
-        if (d?.ok) { state = d.user; render(true); notify('تم تفعيل التعزيز ×2'); }
-      } catch { notify('تم إلغاء المعاملة'); }
+      const d = await (await fetch('/api/mining/boost', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telegramUser: tgUser })
+      })).json();
+      if (d?.ok) { state = d.user; render(); notify('تم تفعيل التعزيز ×2'); }
     });
 
     document.getElementById('invite-quick-btn').addEventListener('click', () => switchPane('friends'));
@@ -849,12 +796,11 @@ const HTML_PAGE = `<!DOCTYPE html>
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ telegramUser: tgUser })
       })).json();
-      if (d?.ok) { state = d.user; render(false); notify('تمت إضافة +25 DEBO'); }
+      if (d?.ok) { state = d.user; render(); notify('تمت إضافة +25 DEBO'); }
     });
 
     document.getElementById('copy-ref-btn').addEventListener('click', async () => {
-      const refUrl = '${TWA_RETURN_URL}';
-      try { await navigator.clipboard.writeText(refUrl); } catch {}
+      try { await navigator.clipboard.writeText('${TWA_RETURN_URL}'); } catch {}
       notify('تم نسخ رابط الدعوة');
     });
 
@@ -864,61 +810,28 @@ const HTML_PAGE = `<!DOCTYPE html>
       else window.open(url, '_blank');
     });
 
-    document.getElementById('save-addr-btn').addEventListener('click', async () => {
-      const raw = (document.getElementById('manual-addr').value || '').trim();
-      if (!raw || raw.length < 24) return notify('أدخل عنوان TON صحيح');
-      const w = { address: raw, friendlyAddress: raw, chain: -239, appName: 'TON Wallet' };
-      state.wallet = w;
-      render(true);
-      await fetch('/api/wallet/link', {
+    document.getElementById('save-wallet-btn').addEventListener('click', async () => {
+      const raw = (document.getElementById('wallet-addr-inp').value || '').trim();
+      if (!raw || raw.length < 10) return notify('أدخل عنواناً صحيحاً');
+      const d = await (await fetch('/api/wallet/save', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ telegramUser: tgUser, account: w })
-      });
-      notify('تم حفظ عنوان TON وعرض الرصيد');
+        body: JSON.stringify({ telegramUser: tgUser, walletAddress: raw })
+      })).json();
+      if (d?.ok) { state = d.user; render(); notify('تم حفظ محفظة تليجرام'); }
     });
 
-    async function start() {
-      render(false);
+    (async () => {
+      render();
       try {
         const st = await (await fetch('/api/state', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ telegramUser: tgUser })
         })).json();
-        if (st?.ok) { state = st.user; render(true); }
+        if (st?.ok) { state = st.user; render(); }
       } catch {}
-
-      try {
-        tonUI = new TON_CONNECT_UI.TonConnectUI({
-          manifestUrl: window.location.origin + '/tonconnect-manifest.json',
-          uiPreferences: { theme: TON_CONNECT_UI.THEME.DARK },
-          actionsConfiguration: { twaReturnUrl: '${TWA_RETURN_URL}' }
-        });
-
-        document.getElementById('ton-wallet-btn').addEventListener('click', async () => {
-          try { await tonUI.openModal(); } catch { notify('يمكنك لصق عنوان TON وحفظه مباشرة'); }
-        });
-
-        tonUI.onStatusChange(async (wallet) => {
-          if (!wallet?.account?.address) return;
-          const friendlyAddress = TON_CONNECT_UI.toUserFriendlyAddress
-            ? TON_CONNECT_UI.toUserFriendlyAddress(wallet.account.address, wallet.account.chain === -3)
-            : wallet.account.address;
-          const w = { address: wallet.account.address, friendlyAddress, chain: wallet.account.chain, appName: 'TON Wallet' };
-          state.wallet = w;
-          render(true);
-          await fetch('/api/wallet/link', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ telegramUser: tgUser, account: w })
-          });
-          notify('تم ربط محفظة TON بنجاح');
-        });
-      } catch {}
-    }
-
-    start();
+    })();
   </script>
 </body>
 </html>`;
@@ -947,19 +860,6 @@ const server = http.createServer(async (req, res) => {
     });
   }
 
-  if (req.method === 'GET' && pathname === '/api/config') {
-    const baseUrl = getBaseUrl(req);
-    return sendJson(res, 200, {
-      manifestUrl: `${baseUrl}/tonconnect-manifest.json`,
-      twaReturnUrl: TWA_RETURN_URL,
-      upgradeReceiverAddress: UPGRADE_RECEIVER
-    });
-  }
-
-  if (req.method === 'GET' && pathname === '/api/jetton-balance') {
-    return sendJson(res, 200, { ok: true, balance: '0.0000', symbol: 'DEBO' });
-  }
-
   if (req.method === 'POST' && pathname === '/api/state') {
     const body = await readBody(req);
     return sendJson(res, 200, { ok: true, user: getUser(body.telegramUser) });
@@ -975,10 +875,9 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, user: u });
   }
 
-  if (req.method === 'POST' && pathname === '/api/mining/upgrade') {
+  if (req.method === 'POST' && pathname === '/api/mining/boost') {
     const body = await readBody(req);
     const u = getUser(body.telegramUser);
-    if (!body.boc) return sendJson(res, 400, { ok: false, error: 'معاملة غير مكتملة' });
     u.level = Number(u.level || 1) + 1;
     u.ratePerHour = Number((Number(u.ratePerHour || 24.3) * 2).toFixed(1));
     u.hashRate = Number((Number(u.hashRate || 12.5) * 2).toFixed(1));
@@ -995,10 +894,10 @@ const server = http.createServer(async (req, res) => {
     return sendJson(res, 200, { ok: true, user: u });
   }
 
-  if (req.method === 'POST' && pathname === '/api/wallet/link') {
+  if (req.method === 'POST' && pathname === '/api/wallet/save') {
     const body = await readBody(req);
     const u = getUser(body.telegramUser);
-    u.wallet = body.account || null;
+    u.walletAddress = String(body.walletAddress || '').trim();
     return sendJson(res, 200, { ok: true, user: u });
   }
 
