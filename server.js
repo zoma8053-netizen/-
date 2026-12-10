@@ -1,4 +1,6 @@
 const http = require('http');
+const fs = require('fs');
+const path = require('path');
 const { URL } = require('url');
 
 const PORT = process.env.PORT || 3000;
@@ -106,12 +108,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       pointer-events: none;
     }
 
-    .card-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 18px;
-    }
+    .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
 
     .brand-tag {
       display: inline-flex;
@@ -154,11 +151,7 @@ const HTML_PAGE = `<!DOCTYPE html>
       font-size: 0.78rem;
     }
 
-    .bento {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
+    .bento { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
     .bento-box {
       background: var(--card);
@@ -216,7 +209,7 @@ const HTML_PAGE = `<!DOCTYPE html>
     }
 
     .btn-secondary {
-      padding: 13px 12px;
+      padding: 12px;
       border-radius: 14px;
       border: 1px solid var(--line);
       background: rgba(232, 185, 72, 0.1);
@@ -302,6 +295,17 @@ const HTML_PAGE = `<!DOCTYPE html>
       font-size: 0.82rem;
     }
 
+    .addr-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: #09090c;
+      color: var(--text);
+      font-size: 0.82rem;
+      direction: ltr;
+    }
+
     .toast {
       position: fixed;
       top: 14px;
@@ -373,9 +377,12 @@ const HTML_PAGE = `<!DOCTYPE html>
 
     <div id="sec-wallet" class="section active">
       <div class="panel">
-        <button id="tg-connect-btn" class="btn-primary" type="button">فتح قائمة محافظ TON</button>
-        <div id="tc-btn" style="display:flex; justify-content:center; min-height:42px;"></div>
-        <button id="reset-session-btn" class="btn-secondary" type="button">إعادة ضبط جلسة الربط</button>
+        <button id="open-tg-direct-btn" class="btn-primary" type="button">فتح محفظة تليجرام (@wallet)</button>
+        <button id="tg-connect-btn" class="btn-secondary" type="button">ربط عبر TonConnect</button>
+        <div id="tc-btn" style="display:flex; justify-content:center; min-height:36px;"></div>
+
+        <input id="manual-addr" class="addr-input" type="text" placeholder="أو الصق عنوان محفظة TON (UQ... أو EQ...)" />
+        <button id="save-addr-btn" class="btn-secondary" type="button">حفظ وعرض رصيد العنوان</button>
 
         <div class="info-line">
           <span style="color:var(--muted);">العنوان</span>
@@ -528,16 +535,28 @@ const HTML_PAGE = `<!DOCTYPE html>
       } catch { notify('تم إلغاء المعاملة'); }
     });
 
-    async function verifyManifestBeforeOpen(manifestUrl) {
-      try {
-        const res = await fetch(manifestUrl, { cache: 'no-store' });
-        if (!res.ok) return false;
-        const json = await res.json();
-        return Boolean(json?.url && json?.name && json?.iconUrl);
-      } catch {
-        return false;
+    document.getElementById('open-tg-direct-btn').addEventListener('click', () => {
+      const url = 'https://t.me/wallet?attach=wallet';
+      if (tg?.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
       }
-    }
+    });
+
+    document.getElementById('save-addr-btn').addEventListener('click', async () => {
+      const raw = (document.getElementById('manual-addr').value || '').trim();
+      if (!raw || raw.length < 24) return notify('أدخل عنوان TON صحيح');
+      const w = { address: raw, friendlyAddress: raw, chain: -239, appName: 'Telegram Wallet' };
+      state.wallet = w;
+      render(true);
+      await fetch('/api/wallet/link', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ telegramUser: tgUser, account: w })
+      });
+      notify('تم حفظ العنوان وعرض الرصيد');
+    });
 
     async function start() {
       render(false);
@@ -550,72 +569,34 @@ const HTML_PAGE = `<!DOCTYPE html>
         if (st?.ok) { state = st.user; render(true); }
       } catch {}
 
-      const manifestUrl = window.location.origin + '/tonconnect-manifest.json';
-      const manifestOk = await verifyManifestBeforeOpen(manifestUrl);
-      if (!manifestOk) {
-        notify('تحقق من رابط المانيفست والأيقونة');
-      }
-
-      tonUI = new TON_CONNECT_UI.TonConnectUI({
-        manifestUrl,
-        buttonRootId: 'tc-btn',
-        uiPreferences: { theme: TON_CONNECT_UI.THEME.DARK },
-        actionsConfiguration: {
-          twaReturnUrl: '${TWA_RETURN_URL}'
-        }
-      });
-
-      document.getElementById('tg-connect-btn').addEventListener('click', async () => {
-        if (!tonUI) return notify('جاري تجهيز المحفظة...');
-        try {
-          await tonUI.openModal();
-        } catch {
-          if (tg?.openLink) {
-            tg.openLink('https://t.me/wallet?attach=wallet');
-          } else {
-            window.open('https://t.me/wallet?attach=wallet', '_blank');
-          }
-        }
-      });
-
-      document.getElementById('reset-session-btn').addEventListener('click', async () => {
-        try {
-          if (tonUI?.connected) await tonUI.disconnect();
-        } catch {}
-        try {
-          Object.keys(localStorage).forEach((k) => {
-            if (k.toLowerCase().includes('ton-connect')) localStorage.removeItem(k);
-          });
-        } catch {}
-        state.wallet = null;
-        render(true);
-        notify('تمت إعادة ضبط جلسة الربط');
-      });
-
-      tonUI.onStatusChange(async (wallet) => {
-        if (!wallet?.account?.address) {
-          state.wallet = null;
-          render(true);
-          return;
-        }
-        const friendlyAddress = TON_CONNECT_UI.toUserFriendlyAddress
-          ? TON_CONNECT_UI.toUserFriendlyAddress(wallet.account.address, wallet.account.chain === -3)
-          : wallet.account.address;
-        const w = {
-          address: wallet.account.address,
-          friendlyAddress,
-          chain: wallet.account.chain,
-          appName: wallet.device?.appName || 'Wallet'
-        };
-        state.wallet = w;
-        render(true);
-        await fetch('/api/wallet/link', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ telegramUser: tgUser, account: w })
+      try {
+        tonUI = new TON_CONNECT_UI.TonConnectUI({
+          manifestUrl: window.location.origin + '/tonconnect-manifest.json',
+          buttonRootId: 'tc-btn',
+          uiPreferences: { theme: TON_CONNECT_UI.THEME.DARK },
+          actionsConfiguration: { twaReturnUrl: '${TWA_RETURN_URL}' }
         });
-        notify('تم ربط المحفظة بنجاح');
-      });
+
+        document.getElementById('tg-connect-btn').addEventListener('click', async () => {
+          try { await tonUI.openModal(); } catch { notify('استخدم زر فتح محفظة تليجرام أو حفظ العنوان'); }
+        });
+
+        tonUI.onStatusChange(async (wallet) => {
+          if (!wallet?.account?.address) return;
+          const friendlyAddress = TON_CONNECT_UI.toUserFriendlyAddress
+            ? TON_CONNECT_UI.toUserFriendlyAddress(wallet.account.address, wallet.account.chain === -3)
+            : wallet.account.address;
+          const w = { address: wallet.account.address, friendlyAddress, chain: wallet.account.chain, appName: wallet.device?.appName || 'Wallet' };
+          state.wallet = w;
+          render(true);
+          await fetch('/api/wallet/link', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ telegramUser: tgUser, account: w })
+          });
+          notify('تم ربط المحفظة بنجاح');
+        });
+      } catch {}
     }
 
     start();
@@ -628,6 +609,17 @@ const server = http.createServer(async (req, res) => {
   const pathname = parsed.pathname;
 
   if (req.method === 'GET' && pathname === '/tonconnect-manifest.json') {
+    const manifestFile = path.join(__dirname, 'tonconnect-manifest.json');
+    if (fs.existsSync(manifestFile)) {
+      try {
+        const content = fs.readFileSync(manifestFile, 'utf8');
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Access-Control-Allow-Origin': '*'
+        });
+        return res.end(content);
+      } catch {}
+    }
     const baseUrl = getBaseUrl(req);
     return sendJson(res, 200, {
       url: baseUrl,
