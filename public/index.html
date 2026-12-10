@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>DBO Miner — تعدين ومهام وإحالات</title>
-  <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+  <title>DBO Miner — تعدين تلقائي وربط محفظة تليجرام</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
     :root {
       --gold-1: #fff4b8;
@@ -92,17 +92,8 @@
       box-shadow: 0 0 12px rgba(247, 201, 72, 0.35);
     }
 
-    .member-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .member-name-row {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .member-meta { display: flex; flex-direction: column; min-width: 0; }
+    .member-name-row { display: flex; align-items: center; gap: 6px; }
 
     .member-id {
       font-size: 12.5px;
@@ -140,7 +131,7 @@
       padding: 6px 10px;
       font-size: 11px;
       color: #e6dcc3;
-      max-width: 145px;
+      max-width: 150px;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -360,7 +351,7 @@
       text-align: left;
     }
 
-    .btn-gold-full, .btn-tg-link {
+    .btn-gold-full, .btn-tg-wallet {
       width: 100%;
       padding: 12px 14px;
       border-radius: 13px;
@@ -381,28 +372,39 @@
       box-shadow: 0 8px 20px rgba(212, 155, 39, 0.32);
     }
 
-    .btn-tg-link {
+    .btn-gold-full:disabled { opacity: 0.6; cursor: wait; }
+
+    .btn-tg-wallet {
       border: 1px solid rgba(247, 201, 72, 0.45);
-      background: linear-gradient(135deg, rgba(247, 201, 72, 0.2), rgba(135, 87, 8, 0.25));
+      background: linear-gradient(135deg, rgba(247, 201, 72, 0.22), rgba(135, 87, 8, 0.26));
       color: var(--gold-1);
-      margin-bottom: 10px;
+      margin-bottom: 12px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--gold-2);
+      margin-bottom: 6px;
     }
 
     .wallet-input {
       width: 100%;
       padding: 11px 12px;
       border-radius: 12px;
-      border: 1px solid rgba(247, 201, 72, 0.28);
+      border: 1px solid rgba(247, 201, 72, 0.3);
       background: rgba(8, 10, 15, 0.95);
       color: var(--text-main);
       font-size: 12.5px;
       outline: none;
-      margin: 8px 0 10px;
+      margin: 6px 0 10px;
+      direction: ltr;
     }
 
     .wallet-input:focus { border-color: var(--gold-2); }
-
-    #tc-btn { display: flex; justify-content: center; margin: 8px 0 10px; }
 
     .wallet-detail {
       font-size: 12px;
@@ -412,6 +414,17 @@
       border: 1px solid rgba(247, 201, 72, 0.22);
       border-radius: 12px;
       padding: 10px;
+      margin-top: 8px;
+      direction: ltr;
+      text-align: left;
+    }
+
+    .bind-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
       margin-top: 8px;
     }
 
@@ -494,21 +507,22 @@
 
       <div class="wallet-chip" id="walletChip" onclick="switchTab('wallet')">
         <span class="dot-live"></span>
-        <span id="walletShort">غير مربوطة</span>
+        <span id="walletShort">اربط محفظة تليجرام</span>
       </div>
     </div>
 
+    <!-- التعدين -->
     <section id="tab-mining" class="tab-view active">
       <div class="balance-panel">
         <div class="pills-row">
           <span class="info-pill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
             </svg>
             تعدين تلقائي نشط
           </span>
           <span class="info-pill">
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
               <circle cx="12" cy="12" r="10"/>
               <polyline points="12 6 12 12 16 14"/>
             </svg>
@@ -528,7 +542,7 @@
         <div class="miner-ring">
           <div class="miner-core">
             <div class="miner-icon-badge">
-              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M14.5 4.5l5 5"/>
                 <path d="M12 7l5 5"/>
                 <path d="M3 21l8.5-8.5"/>
@@ -542,9 +556,10 @@
       </div>
     </section>
 
+    <!-- المهام -->
     <section id="tab-tasks" class="tab-view">
       <div class="section-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M9 11l3 3L22 4"/>
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>
         </svg>
@@ -579,7 +594,7 @@
               </svg>
             </div>
             <div>
-              <div class="task-title">مكافأة ربط محفظة تليجرام</div>
+              <div class="task-title">ربط محفظة تليجرام بالعضو</div>
               <div class="task-reward">+150 DBO</div>
             </div>
           </div>
@@ -608,9 +623,10 @@
       </div>
     </section>
 
+    <!-- الإحالات -->
     <section id="tab-referrals" class="tab-view">
       <div class="section-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
           <circle cx="9" cy="7" r="4"/>
           <path d="M23 21v-2a4 4 0 0 0-3-3.87"/>
@@ -629,7 +645,7 @@
           <strong style="color:var(--gold-2);">+250 DBO</strong>
         </div>
 
-        <div class="ref-box" id="refLinkText">https://t.me/wallet</div>
+        <div class="ref-box" id="refLinkText">https://t.me/</div>
 
         <button class="btn-gold-full" onclick="copyRefLink()">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
@@ -641,38 +657,48 @@
       </div>
     </section>
 
+    <!-- ربط محفظة تليجرام مباشرة بحساب العضو -->
     <section id="tab-wallet" class="tab-view">
       <div class="section-head">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
           <path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/>
           <path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/>
           <path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>
         </svg>
-        <span>محفظة تليجرام (TON)</span>
+        <span>ربط محفظة تليجرام بالعضو</span>
       </div>
 
       <div class="gold-card">
-        <a class="btn-tg-link" href="https://t.me/wallet" target="_blank" rel="noopener noreferrer">
+        <div class="step-badge">1. افتح محفظتك داخل تليجرام وانسخ عنوان TON (UQ...)</div>
+        <button type="button" class="btn-tg-wallet" onclick="openTelegramWallet()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M22 2L11 13"/>
             <path d="M22 2l-7 20-4-9-9-4 20-7z"/>
           </svg>
-          <span>فتح محفظة تليجرام (t.me/wallet)</span>
-        </a>
+          <span>فتح محفظة تليجرام (@wallet)</span>
+        </button>
 
-        <div id="tc-btn"></div>
+        <div class="step-badge">2. الصق العنوان لتأكيده وربطه نهائياً بحسابك</div>
+        <input id="tgWalletInput" class="wallet-input" placeholder="UQ... أو EQ..." />
+        <button type="button" id="bindBtn" class="btn-gold-full" onclick="bindTelegramWallet()">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3">
+            <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+            <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+          </svg>
+          <span>تأكيد وربط المحفظة بالعضو</span>
+        </button>
 
-        <div style="font-size:12px;color:var(--text-muted);">أو الصق عنوان محفظتك من تليجرام للربط السريع:</div>
-        <input id="manualWalletInput" class="wallet-input" placeholder="عنوان المحفظة (UQ... أو EQ...)" />
-        <button class="btn-gold-full" onclick="linkManualWallet()">حفظ وربط المحفظة</button>
+        <div class="bind-meta">
+          <span>حالة الربط: <strong id="bindStateText" style="color:var(--gold-2);">غير مربوطة</strong></span>
+          <span>معرف تليجرام: <strong id="tgUserIdLabel" style="color:var(--gold-1);">—</strong></span>
+        </div>
 
-        <div style="font-size:12px;color:var(--gold-2);font-weight:700;margin-top:12px;">العنوان المرتبط:</div>
-        <div class="wallet-detail" id="walletFull">غير مربوطة حالياً</div>
+        <div class="wallet-detail" id="walletFull">لم يتم ربط محفظة تليجرام بعد</div>
       </div>
     </section>
 
     <div class="status-bar">
-      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
       </svg>
       <span id="status">جاري التحقق من بيانات العضو...</span>
@@ -719,36 +745,45 @@
   </nav>
 
   <script>
-    const KEY = "debo_gold_miner_v6";
+    const STORAGE_KEY = "debo_tg_bound_member_v7";
     const AUTO_MINE_MS = 10000;
     const AUTO_MINE_REWARD = 10;
 
-    let connectedAddr = null;
+    const tgApp = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tgApp) {
+      tgApp.ready();
+      tgApp.expand();
+    }
+
     let verifiedMember = null;
     let autoMineTimer = null;
     let tickAnimTimer = null;
     let accumulatedTick = 0;
-    let tc = null;
 
-    if (window.TON_CONNECT_UI && location.protocol.startsWith("http")) {
-      try {
-        tc = new TON_CONNECT_UI.TonConnectUI({
-          manifestUrl: `${location.origin}/tonconnect-manifest.json`,
-          buttonRootId: "tc-btn"
-        });
-        tc.onStatusChange((wallet) => {
-          if (wallet && wallet.account && wallet.account.address) {
-            connectedAddr = wallet.account.address;
-            applyAuthSuccess(connectedAddr);
-          } else {
-            const st = verifyAndLoadMember(null).state;
-            connectedAddr = st && st.wallet ? st.wallet : null;
-            applyAuthSuccess(connectedAddr);
-          }
-        });
-      } catch {
-        tc = null;
+    function getTelegramUser() {
+      const u = tgApp && tgApp.initDataUnsafe && tgApp.initDataUnsafe.user ? tgApp.initDataUnsafe.user : null;
+      if (u && u.id) {
+        return {
+          tgId: String(u.id),
+          displayName: u.username ? `@${u.username}` : [u.first_name, u.last_name].filter(Boolean).join(" ") || `ID_${u.id}`,
+          isTelegram: true
+        };
       }
+      return {
+        tgId: null,
+        displayName: null,
+        isTelegram: false
+      };
+    }
+
+    function openTelegramWallet() {
+      const walletUrl = "https://t.me/wallet";
+      if (tgApp && typeof tgApp.openTelegramLink === "function") {
+        tgApp.openTelegramLink(walletUrl);
+      } else {
+        window.open(walletUrl, "_blank", "noopener,noreferrer");
+      }
+      setStatus("انسخ عنوان TON (UQ...) من محفظة تليجرام ثم الصقه واضغط تأكيد وربط");
     }
 
     function switchTab(name) {
@@ -767,17 +802,29 @@
     }
 
     function shortWallet(addr) {
-      if (!addr) return "غير مربوطة";
+      if (!addr) return "اربط محفظة تليجرام";
       return `${addr.slice(0, 4)}...${addr.slice(-4)}`;
     }
 
-    function createDefaultState(walletAddr = null) {
-      const seedId = walletAddr
-        ? `MBR_${walletAddr.slice(0, 6)}_${walletAddr.slice(-4)}`
-        : `MBR_${Date.now().toString(36).toUpperCase()}`;
+    function saveState(st) {
+      const serialized = JSON.stringify(st);
+      localStorage.setItem(STORAGE_KEY, serialized);
+      if (tgApp && tgApp.CloudStorage && typeof tgApp.CloudStorage.setItem === "function") {
+        try {
+          tgApp.CloudStorage.setItem(STORAGE_KEY, serialized);
+        } catch {}
+      }
+    }
+
+    function createDefaultState() {
+      const tg = getTelegramUser();
+      const memberId = tg.tgId ? `TG_${tg.tgId}` : `MBR_${Date.now().toString(36).toUpperCase()}`;
       return {
-        memberId: seedId,
-        wallet: walletAddr,
+        memberId,
+        tgId: tg.tgId,
+        displayName: tg.displayName || memberId,
+        wallet: null,
+        walletBoundAt: null,
         balance: 0,
         referrals: 0,
         claimedTasks: {},
@@ -785,17 +832,18 @@
       };
     }
 
-    function verifyAndLoadMember(walletAddr = null) {
+    function verifyAndLoadMember() {
+      const tg = getTelegramUser();
       let raw = null;
       try {
-        raw = JSON.parse(localStorage.getItem(KEY) || "null");
+        raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
       } catch {
         raw = null;
       }
 
       if (!raw || typeof raw !== "object") {
-        const fresh = createDefaultState(walletAddr);
-        localStorage.setItem(KEY, JSON.stringify(fresh));
+        const fresh = createDefaultState();
+        saveState(fresh);
         return { ok: true, state: fresh };
       }
 
@@ -807,52 +855,78 @@
         return { ok: false, reason: "بيانات العضو غير سليمة أو تالفة" };
       }
 
-      if (walletAddr) {
-        if (!isValidTonAddress(walletAddr)) {
-          return { ok: false, reason: "عنوان المحفظة عند الدخول غير صحيح" };
+      if (tg.tgId) {
+        if (raw.tgId && raw.tgId !== tg.tgId) {
+          return { ok: false, reason: "تعارض في معرف حساب تليجرام عند الدخول" };
         }
-        if (raw.wallet && raw.wallet !== walletAddr) {
-          return { ok: false, reason: "تعارض بين عنوان المحفظة المسجل وعنوان الدخول الحالي" };
-        }
-        raw.wallet = walletAddr;
+        raw.tgId = tg.tgId;
+        raw.memberId = `TG_${tg.tgId}`;
+        raw.displayName = tg.displayName || raw.memberId;
       }
 
       raw.referrals = Number(raw.referrals || 0);
       raw.claimedTasks = raw.claimedTasks && typeof raw.claimedTasks === "object" ? raw.claimedTasks : {};
       raw.lastLogin = Date.now();
-      localStorage.setItem(KEY, JSON.stringify(raw));
+      saveState(raw);
       return { ok: true, state: raw };
     }
 
-    function saveState(st) {
-      localStorage.setItem(KEY, JSON.stringify(st));
+    async function verifyAddressOnTonNetwork(addr) {
+      const res = await fetch(`https://toncenter.com/api/v2/getAddressInformation?address=${encodeURIComponent(addr)}`);
+      if (!res.ok) throw new Error("تعذر التحقق من عنوان المحفظة على الشبكة");
+      const data = await res.json();
+      if (!data || !data.ok) throw new Error("عنوان محفظة تليجرام غير صالح على شبكة TON");
+      return true;
     }
 
-    function linkManualWallet() {
-      const val = document.getElementById("manualWalletInput").value.trim();
-      if (!isValidTonAddress(val)) {
+    async function bindTelegramWallet() {
+      const check = verifyAndLoadMember();
+      if (!check.ok) {
+        applyAuthFailure(check.reason);
+        return;
+      }
+
+      const input = document.getElementById("tgWalletInput");
+      const addr = input.value.trim();
+      if (!isValidTonAddress(addr)) {
         setStatus("أدخل عنوان محفظة TON صحيح يبدأ بـ UQ أو EQ");
         return;
       }
-      const current = verifyAndLoadMember(null);
-      if (current.ok && current.state.wallet && current.state.wallet !== val) {
-        current.state.wallet = val;
-        current.state.memberId = `MBR_${val.slice(0, 6)}_${val.slice(-4)}`;
-        saveState(current.state);
+
+      const btn = document.getElementById("bindBtn");
+      btn.disabled = true;
+      setStatus("جاري التحقق من عنوان محفظة تليجرام وربطه بحسابك...");
+
+      try {
+        await verifyAddressOnTonNetwork(addr);
+        check.state.wallet = addr;
+        check.state.walletBoundAt = Date.now();
+        saveState(check.state);
+        verifiedMember = check.state;
+        renderAll(check.state);
+        setStatus("تم ربط محفظة تليجرام بحساب العضو وتأكيدها بنجاح");
+      } catch (e) {
+        setStatus(e.message || "فشل التحقق من عنوان المحفظة");
+      } finally {
+        btn.disabled = false;
       }
-      connectedAddr = val;
-      applyAuthSuccess(val);
-      setStatus("تم ربط عنوان محفظة تليجرام بنجاح");
     }
 
     function renderAll(st) {
-      document.getElementById("memberInfo").innerText = st.memberId;
-      document.getElementById("avatarCode").innerText = st.memberId.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "DB";
+      const label = st.displayName || st.memberId;
+      document.getElementById("memberInfo").innerText = label;
+      document.getElementById("avatarCode").innerText = label.replace(/[^A-Za-z0-9\u0600-\u06FF]/g, "").slice(0, 2).toUpperCase() || "DB";
       document.getElementById("bal").innerText = st.balance;
       document.getElementById("walletShort").innerText = shortWallet(st.wallet);
-      document.getElementById("walletFull").innerText = st.wallet || "غير مربوطة حالياً";
+      document.getElementById("walletFull").innerText = st.wallet || "لم يتم ربط محفظة تليجرام بعد";
+      document.getElementById("bindStateText").innerText = st.wallet ? "مربوطة ومؤكدة ✓" : "غير مربوطة";
+      document.getElementById("tgUserIdLabel").innerText = st.tgId || st.memberId;
       document.getElementById("refCount").innerText = st.referrals || 0;
       document.getElementById("refLinkText").innerText = `${location.origin}${location.pathname}?ref=${encodeURIComponent(st.memberId)}`;
+
+      if (st.wallet && !document.getElementById("tgWalletInput").value) {
+        document.getElementById("tgWalletInput").value = st.wallet;
+      }
 
       ["daily", "wallet", "share"].forEach(t => {
         const btn = document.getElementById(`task-${t}`);
@@ -868,7 +942,7 @@
     }
 
     function claimTask(taskKey, reward) {
-      const check = verifyAndLoadMember(connectedAddr);
+      const check = verifyAndLoadMember();
       if (!check.ok) {
         applyAuthFailure(check.reason);
         return;
@@ -882,13 +956,13 @@
     }
 
     function claimWalletTask() {
-      const check = verifyAndLoadMember(connectedAddr);
+      const check = verifyAndLoadMember();
       if (!check.ok) {
         applyAuthFailure(check.reason);
         return;
       }
       if (!check.state.wallet) {
-        setStatus("اربط محفظة تليجرام أولاً من تبويب المحفظة لاستلام المكافأة");
+        setStatus("اربط محفظة تليجرام بحسابك أولاً لاستلام المكافأة");
         switchTab("wallet");
         return;
       }
@@ -921,7 +995,7 @@
       }, 250);
 
       autoMineTimer = setInterval(() => {
-        const check = verifyAndLoadMember(connectedAddr);
+        const check = verifyAndLoadMember();
         if (!check.ok) {
           stopTimers();
           applyAuthFailure(check.reason);
@@ -937,18 +1011,17 @@
       }, AUTO_MINE_MS);
     }
 
-    function applyAuthSuccess(walletAddr = null) {
-      const check = verifyAndLoadMember(walletAddr);
+    function applyAuthSuccess() {
+      const check = verifyAndLoadMember();
       if (!check.ok) {
         applyAuthFailure(check.reason);
         return;
       }
       verifiedMember = check.state;
-      connectedAddr = check.state.wallet || null;
       const tag = document.getElementById("authTag");
       tag.className = "auth-tag";
       tag.innerText = "متحقق";
-      document.getElementById("authSub").innerText = "بيانات العضو سليمة • تعدين تلقائي";
+      document.getElementById("authSub").innerText = check.state.wallet ? "محفظة تليجرام مربوطة ✓" : "بيانات العضو سليمة • تعدين تلقائي";
       document.getElementById("minerCycleText").innerText = "يعمل تلقائياً";
       renderAll(check.state);
       setStatus(`تم التحقق من بيانات العضو — التعدين التلقائي يعمل (+${AUTO_MINE_REWARD} DBO كل 10 ثوانٍ)`);
@@ -967,15 +1040,25 @@
       setStatus(reason);
     }
 
-    const initialCheck = verifyAndLoadMember(null);
-    if (initialCheck.ok && initialCheck.state.wallet) {
-      connectedAddr = initialCheck.state.wallet;
+    // استرجاع بيانات العضو من سحابة تليجرام عند الدخول إن وجدت
+    if (tgApp && tgApp.CloudStorage && typeof tgApp.CloudStorage.getItem === "function") {
+      try {
+        tgApp.CloudStorage.getItem(STORAGE_KEY, (err, val) => {
+          if (!err && val && !localStorage.getItem(STORAGE_KEY)) {
+            localStorage.setItem(STORAGE_KEY, val);
+          }
+          applyAuthSuccess();
+        });
+      } catch {
+        applyAuthSuccess();
+      }
+    } else {
+      applyAuthSuccess();
     }
-    applyAuthSuccess(connectedAddr);
 
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
-        applyAuthSuccess(connectedAddr);
+        applyAuthSuccess();
       }
     });
   </script>
